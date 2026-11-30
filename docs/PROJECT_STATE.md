@@ -200,3 +200,15 @@ Estimates assume about 14 hours per week. Do not start a phase until the previou
 - **Done:** The developer answered Q1 🔴, Q2 🟡, Q3 ✅ (logged). The developer removed their empty test file `data/synthetic/resumes/bad.txt` themselves before the commit. Committed on `feat/phase-1-resume-source` and opened PR #4. The tests were run after the commit (a script step was skipped), and this entry was added in a follow-up commit.
 - **Commands run / results:** `uv run pytest -q` → 14 passed; `ruff check` → passed; `ruff format --check` → clean.
 - **Next step:** The developer merges PR #4 → next topic: functions in depth (`*args`/`**kwargs`, keyword-only args) and comprehensions.
+
+### 2026-11-26 — Phase 1 — Functions in depth + comprehensions
+- **Session start:** PR #4 was confirmed merged (e711f3a); `main` was pulled; baseline → 14 passed.
+- **Done:** Branch `feat/phase-1-functions-comprehensions`. Added `backend/src/backend/resume_filters.py` (`filter_resumes` with keyword-only args, `skill_counts` with `Counter`, `merge_skills(*skill_lists)`), `backend/tests/factories.py` (`make_resume(**overrides)`), and `backend/tests/test_resume_filters.py` (8 tests). Reuse refactor: the de-duplication logic was extracted from `_parse_skills` into `unique_case_insensitive()` in `resume_parser.py`, which is used by both modules.
+- **Commands run / results:** `uv run pytest -q` → 22 passed; `ruff check` → passed; `ruff format --check` → 9 files already formatted.
+- **Known issues:** None. Not committed yet.
+- **Next step:** The developer answers the 3 questions → commit + PR → next topic: an intro to `async`/`await` (the last Phase 1 fundamentals topic), then the Phase 1 review quiz.
+
+### 2026-11-30 — Phase 1 — Functions/comprehensions committed (PR #5)
+- **Done:** The developer answered Q1 ✅, Q2 🔴, Q3 🟡 (logged). Committed on `feat/phase-1-functions-comprehensions` and opened PR #5.
+- **Commands run / results:** `uv run pytest -q` → 22 passed; `ruff check` → passed; `ruff format --check` → 9 files already formatted (run 2026-11-30, before the commit).
+- **Next step:** The developer merges PR #5 → last Phase 1 topic: an intro to `async`/`await` → the Phase 1 review quiz → Phase 2 (FastAPI) after approval.
