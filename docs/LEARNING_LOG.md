@@ -28,8 +28,8 @@
 |---|---|---|
 | Environment: venv, pip/uv, pyproject.toml | 2 | 2026-11-25: ran uv init/run/add --dev with guidance; explained .venv vs uv.lock correctly |
 | Core types, truthiness, `None` | 2 | 2026-11-25: explained falsy None/"" correctly (Q2 ✅); `-> None` partial |
-| Lists/dicts/sets/tuples, comprehensions | 0 | — |
-| Functions: args, kwargs, keyword-only, defaults pitfalls | 0 | — |
+| Lists/dicts/sets/tuples, comprehensions | 1 | 2026-11-26: wrote a near-correct comprehension from JS (Q3 🟡) |
+| Functions: args, kwargs, keyword-only, defaults pitfalls | 1 | 2026-11-26: keyword-only ✅; *args/**kwargs 🔴 |
 | Modules, packages, imports | 0 | — |
 | Exceptions: try/except/else/finally, custom exceptions | 2 | 2026-11-26: predicted collect-and-continue behaviour correctly and tested it with bad.txt (Q3 ✅) |
 | Classes, OOP, dataclasses, dunder methods | 1 | 2026-11-26: introduced; `self` question 🔴 |
@@ -92,6 +92,8 @@ _None recorded yet. A concept appears here only at Level 3 or above, with eviden
 - `str.partition()` always returns a 3-tuple; tuple unpacking
 - `self` is passed automatically as the first argument of methods (TypeError if it is missing)
 - Structural typing: `Protocol` vs TS `interface` vs Java `implements`
+- `*args` is a tuple and `**kwargs` is a dict
+- Comparing `None` with a number raises TypeError (JS returns false); guard with `is not None`
 
 ## 4. Practical exercises
 
@@ -132,3 +134,7 @@ Status values: assigned · attempted · completed · reviewed.
 ### 2026-11-26 — Phase 1 — Classes, Protocol, pathlib
 - **Concepts introduced (Level 1):** `class`, `__init__`, `self`; `typing.Protocol` (structural interface, like a TS `interface`); `@dataclass(frozen=True)`; `pathlib.Path` (`/`, `glob`, `read_text`, `is_dir`, `parents`); the pytest `tmp_path` fixture; collect-errors-and-continue batch processing.
 - **Questions asked:** Q1 method without `self` → 🔴 (answered FileNotFoundError; actual: TypeError "takes 0 positional arguments but 1 was given"). Q2 why InMemoryResumeSource fits the Protocol → 🟡 ("because of interface"; missing: structural typing, matching method shape, no `implements`, checked only by type checkers). Q3 bad file in the batch → ✅ (no crash, error recorded). The developer tested it with an empty `bad.txt`.
+
+### 2026-11-26 — Phase 1 — Functions in depth + comprehensions
+- **Concepts introduced (Level 1):** keyword-only args (bare `*`), `*args`, `**kwargs`, `**dict` unpacking, list/set comprehensions, generator expressions (including nested `for ... for ...`), `collections.Counter`, `Iterable` type hints, `set.issubset`, extracting a shared helper for reuse.
+- **Questions asked:** Q1 bare `*` → ✅. Q2 `*args`/`**kwargs` values → 🔴 (didn't know; answer: `args=(1, 2)` tuple, `kwargs={'name': 'Asha'}` dict). Q3 JS filter/map → comprehension → 🟡 (right structure; missing `[]`, typo `r*`, `>=` vs `>`; did not guard `None` — `None > 2` raises TypeError in Python, unlike JS).

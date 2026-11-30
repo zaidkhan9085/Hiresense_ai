@@ -10,6 +10,7 @@ Input format (one "Key: value" per line, blank lines allowed, keys case-insensit
 Run the tests:  uv run pytest -v
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 
@@ -33,16 +34,21 @@ def _parse_fields(text: str) -> dict[str, str]:
     return fields
 
 
-def _parse_skills(raw: str) -> list[str]:
-    """Split on commas, trim, drop empties, de-duplicate case-insensitively, keep order."""
-    skills: list[str] = []
+def unique_case_insensitive(items: Iterable[str]) -> list[str]:
+    """Trim, drop empties, de-duplicate ignoring case, keep the first spelling and order."""
+    unique: list[str] = []
     seen: set[str] = set()
-    for skill in raw.split(","):
-        skill = skill.strip()
-        if skill and skill.lower() not in seen:
-            seen.add(skill.lower())
-            skills.append(skill)
-    return skills
+    for item in items:
+        item = item.strip()
+        if item and item.lower() not in seen:
+            seen.add(item.lower())
+            unique.append(item)
+    return unique
+
+
+def _parse_skills(raw: str) -> list[str]:
+    """Split on commas, then clean with unique_case_insensitive()."""
+    return unique_case_insensitive(raw.split(","))
 
 
 def _parse_experience(raw: str | None) -> float | None:
