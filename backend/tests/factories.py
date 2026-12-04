@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from backend.resume_parser import Resume
+from app.resume_parser import Resume
 
 
 def make_resume(**overrides: Any) -> Resume:

@@ -1,6 +1,6 @@
 import pytest
 
-from backend.resume_parser import Resume, parse_resume
+from app.resume_parser import Resume, parse_resume
 
 FULL_RESUME = """
 Name: Asha Verma

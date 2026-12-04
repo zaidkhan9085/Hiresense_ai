@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.resume_source import (
+from app.resume_source import (
     DirectoryResumeSource,
     InMemoryResumeSource,
     RawResume,

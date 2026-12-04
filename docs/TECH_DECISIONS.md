@@ -21,7 +21,7 @@
 | TD-011 | Celery + Redis for background processing | Accepted | 4 |
 | TD-012 | Next.js + TypeScript + Tailwind frontend | Accepted | 7 |
 | TD-013 | Docker, Docker Compose, GitHub Actions | Accepted | 8 |
-| TD-014 | Monorepo with a feature-module backend layout | Proposed | 2 |
+| TD-014 | Monorepo with a feature-module backend layout (`backend/app/`) | Accepted | 2 |
 | TD-015 | uv for Python install, venv and dependencies | Accepted | 1 |
 | TD-016 | Ruff for linting and formatting | Accepted | 1 |
 | TD-017 | Local PostgreSQL: Homebrew vs Docker | Open | 3 |
@@ -29,6 +29,7 @@
 | TD-019 | Hosting: AWS vs VPS | Open | 8 |
 | TD-020 | File storage: local disk vs S3-compatible | Open | 4 / 8 |
 | TD-021 | Human-in-the-loop, explainable scoring; synthetic data only | Accepted | all |
+| TD-022 | `httpx2` instead of `httpx` for the TestClient | Accepted | 2 |
 
 ---
 
@@ -125,7 +126,7 @@
 - **Reason:** Each feature (`modules/candidates/`) holds its own router, schemas, service, repository and models. This keeps related code together and scales better than global `routers/`, `models/` and `schemas/` folders. The `backend/` and `frontend/` folders sit in one repository.
 - **Alternatives:** Layer-based layout (common in tutorials, simpler at first); separate repositories for the frontend and backend.
 - **Trade-offs:** Slightly more structure on day one, so introduce it gradually in Phase 2.
-- **Status:** Proposed. Confirm at the start of Phase 2.
+- **Status:** Accepted 2026-12-04 (the developer chose option A). The code moved from `backend/src/backend/` (the uv package layout) to `backend/app/`. `pyproject.toml` no longer has `[build-system]` or `[project.scripts]`; the backend is an application, not an installable package. pytest finds `app` through `pythonpath = ["."]`. Imports: `from app.x import y`.
 
 ---
 
@@ -163,3 +164,9 @@ _TD-015 was decided on 2026-11-25. It is kept below in its original position, wi
 
 ### TD-020 — File storage (Phase 4 / 8)
 - **Options:** Local disk behind a `FileStorage` interface (development); S3 or another S3-compatible store in production.
+
+### TD-022 — `httpx2` instead of `httpx` for the FastAPI TestClient (Phase 2) — Accepted 2026-12-04
+- **Reason:** Starlette 1.10 (under FastAPI 0.165.1) emits `StarletteDeprecationWarning: Using httpx with starlette.testclient is deprecated; install httpx2 instead.`
+- **Decision:** Dev dependency `httpx2` (2.18.0); `httpx` removed. Test-only; no runtime impact.
+- **Alternatives:** Keep `httpx` and ignore the warning (it would break when support is removed).
+- **Status:** Accepted.
