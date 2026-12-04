@@ -224,3 +224,9 @@ Estimates assume about 14 hours per week. Do not start a phase until the previou
 - **Done:** The developer answered Q1 ✅, Q2 🔴, Q3 ✅ (logged). Committed on `feat/phase-1-async-intro` and opened PR #6.
 - **Commands run / results:** `uv run pytest -q` → 27 passed (1.60s); `ruff check` → passed; `ruff format --check` → 11 files already formatted (run 2026-12-04, before the commit).
 - **Next step:** The developer merges PR #6 → Phase 1 review quiz (5 questions, including the blocking-call trap again) → verify the Phase 1 deliverables → Phase 2 (FastAPI) after approval.
+
+### 2026-12-04 — Phase 1 review quiz
+- **Done:** Phase 1 quiz given: 1/5 (details in LEARNING_LOG). A recall warm-up rule was added to the `learning-mentor` skill. These changes were added to PR #6.
+- **Phase 1 deliverables check:** Python 3.12 + uv ✅; `backend/` + `.gitignore` ✅; fundamentals code with tests (parser, ResumeSource, filters, async) ✅, 27 passing; Ruff decided ✅; phase quiz recorded ✅ (weak recall). In the current learning mode an independent task is optional and was not done.
+- **Decision pending:** The developer chooses between starting Phase 2 with revision woven in, or one short revision session first.
+- **Next step:** The developer merges PR #6 and chooses the option above.
