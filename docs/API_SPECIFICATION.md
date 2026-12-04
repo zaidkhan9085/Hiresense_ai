@@ -47,11 +47,13 @@
 ### Job descriptions
 | Status | Method | Path | Auth | Phase | Notes |
 |---|---|---|---|---|---|
-| 📝 | POST | `/job-descriptions` | recruiter, admin | 2 (memory) / 3 (DB) | `JobCreate` → 201 `JobRead` |
-| 📝 | GET | `/job-descriptions` | any | 2/3 | filters: status, q |
-| 📝 | GET | `/job-descriptions/{job_id}` | any | 2/3 | |
-| 📝 | PATCH | `/job-descriptions/{job_id}` | owner recruiter, admin | 2/3 | `JobUpdate` |
-| 📝 | DELETE | `/job-descriptions/{job_id}` | owner recruiter, admin | 2/3 | 204 |
+| 🚧 | POST | `/job-descriptions` | recruiter, admin | 2 (memory) / 3 (DB) | `JobCreate` → 201 `JobRead` |
+| 🚧 | GET | `/job-descriptions` | any | 2/3 | filters: status, q |
+| 🚧 | GET | `/job-descriptions/{job_id}` | any | 2/3 | |
+| 🚧 | PATCH | `/job-descriptions/{job_id}` | owner recruiter, admin | 2/3 | `JobUpdate` |
+| 🚧 | DELETE | `/job-descriptions/{job_id}` | owner recruiter, admin | 2/3 | 204 |
+
+_🚧 Job descriptions (2026-12-04): all 5 endpoints work **in memory** (data is lost on restart), with **no auth yet** and errors in FastAPI's default `{"detail": ...}` shape. Remaining: the standard error body (Phase 2 Step 5), PostgreSQL and roles (Phase 3), pagination. Code: `app/modules/jobs/`; tests: `tests/test_jobs_api.py`._
 
 ### Resumes
 | Status | Method | Path | Auth | Phase | Notes |

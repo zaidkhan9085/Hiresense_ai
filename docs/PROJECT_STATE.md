@@ -52,7 +52,7 @@ Estimates assume about 14 hours per week. Do not start a phase until the previou
 **Phase 2 — FastAPI fundamentals**
 - [ ] The FastAPI app skeleton is set up following the module layout in `ARCHITECTURE.md`. Settings use `pydantic-settings`.
 - [x] `GET /api/v1/health` implemented (2026-12-04).
-- [ ] In-memory CRUD for job descriptions (routers, Pydantic v2 schemas, `Depends`, status codes, the error format) to learn the patterns before the DB arrives.
+- [ ] In-memory CRUD for job descriptions (routers, Pydantic v2 schemas, `Depends`, status codes, the error format) to learn the patterns before the DB arrives. — 2026-12-04: CRUD, schemas, status codes and query/path params done; `Depends` (Step 4) and the error format (Step 5) pending.
 - [ ] Exception handlers, logging setup, API tests with `TestClient`, and the OpenAPI docs reviewed.
 
 **Phase 3 — Database and auth**
@@ -91,7 +91,7 @@ Estimates assume about 14 hours per week. Do not start a phase until the previou
 
 ## 4. Current milestone
 
-**Phase 2 — FastAPI fundamentals.** Steps 1–2 are done: the `backend/app/` layout (TD-014), FastAPI/uvicorn installed, `GET /api/v1/health` with tests. Next: job description CRUD (in memory).
+**Phase 2 — FastAPI fundamentals.** Steps 1–3 are done: the layout, FastAPI, the health endpoint, and in-memory job description CRUD (schemas → repository → service → router). Next: Step 4, dependency injection with `Depends`.
 
 ## 5. Pending tasks
 
@@ -241,3 +241,16 @@ Estimates assume about 14 hours per week. Do not start a phase until the previou
 - **Done:** The developer answered Q1 ✅, Q2 ✅, Q3 🟡 (logged). Committed on `feat/phase-2-fastapi-setup` and opened PR #7.
 - **Commands run / results:** `uv run pytest -q` → 30 passed; `ruff check` → passed; `ruff format --check` → clean (run before the commit).
 - **Next step:** The developer merges PR #7 → warm-up (2 recall questions) → Step 3: job description CRUD with Pydantic schemas (in memory).
+
+### 2026-12-04 — Phase 2 — Step 3: job description CRUD (in memory)
+- **Session start:** PR #7 was confirmed merged (1b0fe96); `main` was pulled; `uv sync`; baseline → 30 passed. Warm-up questions were asked (answers pending).
+- **Done:** Branch `feat/phase-2-job-crud`. Added `app/modules/jobs/`: `schemas.py` (JobCreate/JobUpdate/JobRead, the EmploymentType/JobStatus StrEnums, whitespace stripping, field limits, a `model_validator` for the experience range), `repository.py` (`InMemoryJobRepository`), `service.py` (`JobService`, `JobNotFoundError`, `InvalidJobError`; PATCH merges `exclude_unset` changes and re-validates), and `router.py` (5 endpoints; a module-level `_service` global, to be replaced in Step 4). The router is registered in `main.py`. `tests/test_jobs_api.py`: 18 tests, using a monkeypatch fixture to reset the global store.
+- **Bug found by the tests and fixed:** a PATCH validation error returned 500 (`UUID is not JSON serializable`) because `ValidationError.errors()` includes the input. Fixed with `include_input=False`.
+- **Commands run / results:** `uv run pytest -q` → 48 passed (1 failed before the fix); `ruff check` → passed; `ruff format --check` → 22 files already formatted; real server: POST 201 → GET list 1 job → PATCH location → DELETE 204 → GET 404.
+- **Known issues:** In-memory data is lost on restart (expected until Phase 3). The global `_service` needs a test monkeypatch (fixed by Step 4).
+- **Next step:** The developer answers the warm-up + 3 questions → commit + PR → Step 4: `Depends()`.
+
+### 2026-12-04 — Phase 2 — Step 3 committed (PR #8)
+- **Done:** The developer answered Q1 ✅, Q2 🟡, Q3 🟡 and skipped the warm-up (carried over). Committed on `feat/phase-2-job-crud` and opened PR #8.
+- **Commands run / results:** `uv run pytest -q` → 48 passed; `ruff check` → passed; `ruff format --check` → clean (run before the commit).
+- **Next step:** The developer merges PR #8 → warm-up (the carried-over questions) → Step 4: `Depends()` replaces the `_service` global and the test monkeypatch.
