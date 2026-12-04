@@ -96,6 +96,8 @@ _None recorded yet. A concept appears here only at Level 3 or above, with eviden
 - Comparing `None` with a number raises TypeError (JS returns false); guard with `is not None`
 - Blocking vs non-blocking: why `time.sleep` (or any blocking call) inside `async def` freezes every task
 - FastAPI `/docs`: the auto-generated interactive API docs (re-ask)
+- `Depends` chain and `dependency_overrides` in tests
+- Why the service layer has no FastAPI imports (reuse without HTTP, plain unit tests)
 
 ## 4. Practical exercises
 
@@ -165,3 +167,9 @@ Status values: assigned · attempted · completed · reviewed.
 - **Warm-up asked:** (1) `d["k"]` vs `d.get("k")`; (2) the error when a method lacks `self`. **Not answered** (skipped), so they carry over to the next warm-up.
 - **Concepts introduced (Level 1):** request body / path / query parameters, status codes (201/204/404/422), Pydantic `Field` constraints, `ConfigDict(str_strip_whitespace=True)`, `StrEnum`, `model_validator`, `model_dump(exclude_unset=True)` for PATCH, `model_validate`, layered design (router → service → repository), domain exceptions → `HTTPException`, `monkeypatch` + `autouse` fixtures, `def` vs `async def` endpoints (threadpool).
 - **Questions asked:** Q1 how FastAPI picks path vs body → ✅ (own words). Q2 why `exclude_unset=True` → 🟡 (purpose right; missing: unsent fields would become None and wipe or invalidate data). Q3 why the service raises domain errors, not HTTP 404 → 🟡 ("clean code"; missing: the service must work without HTTP, e.g. from Celery workers).
+
+### 2026-12-04 — Phase 2 — Step 4: Depends
+- **Warm-up asked (carried over):** (1) `d["k"]` vs `d.get("k")`; (2) the error when a method lacks `self`. **Skipped again** (second time); carried over.
+- **Concepts introduced (Level 1):** `Depends()`, dependency chains, `Annotated[T, Depends(fn)]` aliases, `app.dependency_overrides` for tests, `yield` fixtures (setup/teardown), testing the service without HTTP.
+- **Questions asked:** Q1 who calls `get_job_service` → 🟡 (FastAPI via `JobServiceDep`; missed the repository dependency first). Q2 what `dependency_overrides` does → 🔴. Q3 why service tests need no HTTP → 🔴.
+- **Observation:** "why" questions are getting harder and warm-ups were skipped twice; Steps 3–4 introduced many concepts at once. The developer was offered a pace change (A slower / B one-sentence summaries / C same). Choice pending.

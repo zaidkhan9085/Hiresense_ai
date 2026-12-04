@@ -52,7 +52,7 @@ Estimates assume about 14 hours per week. Do not start a phase until the previou
 **Phase 2 — FastAPI fundamentals**
 - [ ] The FastAPI app skeleton is set up following the module layout in `ARCHITECTURE.md`. Settings use `pydantic-settings`.
 - [x] `GET /api/v1/health` implemented (2026-12-04).
-- [ ] In-memory CRUD for job descriptions (routers, Pydantic v2 schemas, `Depends`, status codes, the error format) to learn the patterns before the DB arrives. — 2026-12-04: CRUD, schemas, status codes and query/path params done; `Depends` (Step 4) and the error format (Step 5) pending.
+- [ ] In-memory CRUD for job descriptions (routers, Pydantic v2 schemas, `Depends`, status codes, the error format) to learn the patterns before the DB arrives. — 2026-12-04: CRUD, schemas, status codes and query/path params done; `Depends` done (Step 4); the error format (Step 5) pending.
 - [ ] Exception handlers, logging setup, API tests with `TestClient`, and the OpenAPI docs reviewed.
 
 **Phase 3 — Database and auth**
@@ -91,7 +91,7 @@ Estimates assume about 14 hours per week. Do not start a phase until the previou
 
 ## 4. Current milestone
 
-**Phase 2 — FastAPI fundamentals.** Steps 1–3 are done: the layout, FastAPI, the health endpoint, and in-memory job description CRUD (schemas → repository → service → router). Next: Step 4, dependency injection with `Depends`.
+**Phase 2 — FastAPI fundamentals.** Steps 1–3 are done: the layout, FastAPI, the health endpoint, and in-memory job description CRUD (schemas → repository → service → router). Step 4 (`Depends`) is done. Next: Step 5, the standard error format, settings (`pydantic-settings`) and logging.
 
 ## 5. Pending tasks
 
@@ -254,3 +254,15 @@ Estimates assume about 14 hours per week. Do not start a phase until the previou
 - **Done:** The developer answered Q1 ✅, Q2 🟡, Q3 🟡 and skipped the warm-up (carried over). Committed on `feat/phase-2-job-crud` and opened PR #8.
 - **Commands run / results:** `uv run pytest -q` → 48 passed; `ruff check` → passed; `ruff format --check` → clean (run before the commit).
 - **Next step:** The developer merges PR #8 → warm-up (the carried-over questions) → Step 4: `Depends()` replaces the `_service` global and the test monkeypatch.
+
+### 2026-12-04 — Phase 2 — Step 4: dependency injection
+- **Session start:** PR #8 was confirmed merged (b76d59e); `main` was pulled; `uv sync`; baseline → 48 passed.
+- **Done:** Branch `feat/phase-2-depends`. Added `app/modules/jobs/dependencies.py` (`get_job_repository` → one shared `InMemoryJobRepository`; `get_job_service` depends on it; the `JobServiceDep` `Annotated` alias). The router endpoints take `service: JobServiceDep`; the `_service` global was removed. API tests use `app.dependency_overrides` in a `yield` fixture (replacing the monkeypatch) plus a new test seeding the injected repository directly. New `tests/test_jobs_service.py` (4 tests, no HTTP).
+- **Commands run / results:** `uv run pytest -q` → 53 passed; `ruff check` → passed; `ruff format --check` → 24 files already formatted; real server: 2× POST 201 → GET lists both (the shared store works through Depends).
+- **Known issues:** None. Not committed yet.
+- **Next step:** The developer answers the warm-up + 3 questions → commit + PR → Step 5: standard error body, `pydantic-settings` config, logging.
+
+### 2026-12-04 — Phase 2 — Step 4 committed (PR #9)
+- **Done:** The developer answered Q1 🟡, Q2 🔴, Q3 🔴 and skipped the warm-up again. A pace change was offered (choice pending). Committed on `feat/phase-2-depends` and opened PR #9.
+- **Commands run / results:** `uv run pytest -q` → 53 passed; `ruff check` → passed; `ruff format --check` → clean (run before the commit).
+- **Next step:** The developer merges PR #9 and picks a pace (A/B/C) → Step 5: error format, settings, logging (split into smaller sub-steps if A).
