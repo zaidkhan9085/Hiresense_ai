@@ -38,7 +38,7 @@
 | Decorators | 0 | — |
 | Context managers (`with`) | 0 | — |
 | File I/O with `pathlib` | 0 | — |
-| `async`/`await`, asyncio basics | 0 | — |
+| `async`/`await`, asyncio basics | 1 | 2026-12-04: timing ✅, coroutine ✅ (copied wording); blocking trap 🔴 |
 | Logging | 0 | — |
 | Pytest: fixtures, parametrize, mocking | 0 | — |
 
@@ -94,6 +94,7 @@ _None recorded yet. A concept appears here only at Level 3 or above, with eviden
 - Structural typing: `Protocol` vs TS `interface` vs Java `implements`
 - `*args` is a tuple and `**kwargs` is a dict
 - Comparing `None` with a number raises TypeError (JS returns false); guard with `is not None`
+- Blocking vs non-blocking: why `time.sleep` (or any blocking call) inside `async def` freezes every task
 
 ## 4. Practical exercises
 
@@ -138,3 +139,7 @@ Status values: assigned · attempted · completed · reviewed.
 ### 2026-11-26 — Phase 1 — Functions in depth + comprehensions
 - **Concepts introduced (Level 1):** keyword-only args (bare `*`), `*args`, `**kwargs`, `**dict` unpacking, list/set comprehensions, generator expressions (including nested `for ... for ...`), `collections.Counter`, `Iterable` type hints, `set.issubset`, extracting a shared helper for reuse.
 - **Questions asked:** Q1 bare `*` → ✅. Q2 `*args`/`**kwargs` values → 🔴 (didn't know; answer: `args=(1, 2)` tuple, `kwargs={'name': 'Asha'}` dict). Q3 JS filter/map → comprehension → 🟡 (right structure; missing `[]`, typo `r*`, `>=` vs `>`; did not guard `None` — `None > 2` raises TypeError in Python, unlike JS).
+
+### 2026-11-30 — Phase 1 — Intro to async/await
+- **Concepts introduced (Level 1):** `async def`/`await`, coroutine objects (calling without `await` doesn't run the function), `asyncio.gather` (≈ `Promise.all`), `asyncio.run` (starting the event loop explicitly), the blocking-call trap (`time.sleep` vs `asyncio.sleep`), `asyncio.to_thread`, `if __name__ == "__main__"`, the `type` alias statement (3.12).
+- **Questions asked:** Q1 coroutine without `await` → ✅ (correct, but repeated the explanation's wording, so re-check in the phase quiz in their own words). Q2 why `time.sleep` broke concurrency → 🔴 (described what sleep does; missing: `time.sleep` blocks the whole event loop/thread so no other task can run, while `await asyncio.sleep` hands control back). Q3 4 × 1s calls: sequential ≈ 4s, concurrent ≈ 1s → ✅.
