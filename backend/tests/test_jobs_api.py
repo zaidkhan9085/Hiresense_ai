@@ -2,19 +2,22 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.modules.jobs import router as jobs_router
+from app.modules.jobs.dependencies import get_job_repository
 from app.modules.jobs.repository import InMemoryJobRepository
+from app.modules.jobs.schemas import JobCreate
 from app.modules.jobs.service import JobService
 
 URL = "/api/v1/job-descriptions"
 client = TestClient(app)
 
 
-@pytest.fixture(autouse=True)  # autouse: runs before EVERY test in this file
-def fresh_store(monkeypatch):
-    # The router keeps one global service, so tests would see each other's jobs.
-    # Swap in an empty one per test. (Step 4's Depends() makes this cleaner.)
-    monkeypatch.setattr(jobs_router, "_service", JobService(InMemoryJobRepository()))
+@pytest.fixture(autouse=True)  # autouse: runs around EVERY test in this file
+def repository():
+    # Give each test its own empty store by overriding the dependency.
+    repo = InMemoryJobRepository()
+    app.dependency_overrides[get_job_repository] = lambda: repo
+    yield repo  # the test runs here (code before = setup, code after = teardown)
+    app.dependency_overrides.clear()
 
 
 def job_payload(**overrides):
@@ -139,3 +142,13 @@ def test_delete_returns_204_then_job_is_gone():
 
 def test_delete_unknown_id_returns_404():
     assert client.delete(f"{URL}/00000000-0000-0000-0000-000000000000").status_code == 404
+
+
+# --- dependency injection -----------------------------------------------------------------
+
+
+def test_api_reads_from_the_injected_repository(repository):
+    # Seed data WITHOUT going through HTTP, then check the API sees it.
+    JobService(repository).create(JobCreate(title="Seeded Job", description="Added directly"))
+
+    assert [job["title"] for job in client.get(URL).json()] == ["Seeded Job"]
