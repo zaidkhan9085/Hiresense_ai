@@ -29,7 +29,7 @@
 | Environment: venv, pip/uv, pyproject.toml | 2 | 2026-11-25: ran uv init/run/add --dev with guidance; explained .venv vs uv.lock correctly |
 | Core types, truthiness, `None` | 2 | 2026-11-25: explained falsy None/"" correctly (Q2 ✅); `-> None` partial |
 | Lists/dicts/sets/tuples, comprehensions | 1 | 2026-11-26: wrote a near-correct comprehension from JS (Q3 🟡) |
-| Functions: args, kwargs, keyword-only, defaults pitfalls | 1 | 2026-11-26: keyword-only ✅; *args/**kwargs 🔴 |
+| Functions: args, kwargs, keyword-only, defaults pitfalls | 2 | 2026-11-26: keyword-only ✅; *args/**kwargs 🔴 → 2026-12-04 quiz: tuple/dict ✅ |
 | Modules, packages, imports | 0 | — |
 | Exceptions: try/except/else/finally, custom exceptions | 2 | 2026-11-26: predicted collect-and-continue behaviour correctly and tested it with bad.txt (Q3 ✅) |
 | Classes, OOP, dataclasses, dunder methods | 1 | 2026-11-26: introduced; `self` question 🔴 |
@@ -38,7 +38,7 @@
 | Decorators | 0 | — |
 | Context managers (`with`) | 0 | — |
 | File I/O with `pathlib` | 0 | — |
-| `async`/`await`, asyncio basics | 0 | — |
+| `async`/`await`, asyncio basics | 1 | 2026-12-04: timing ✅, coroutine ✅ (copied wording); blocking trap 🔴 |
 | Logging | 0 | — |
 | Pytest: fixtures, parametrize, mocking | 0 | — |
 
@@ -94,6 +94,7 @@ _None recorded yet. A concept appears here only at Level 3 or above, with eviden
 - Structural typing: `Protocol` vs TS `interface` vs Java `implements`
 - `*args` is a tuple and `**kwargs` is a dict
 - Comparing `None` with a number raises TypeError (JS returns false); guard with `is not None`
+- Blocking vs non-blocking: why `time.sleep` (or any blocking call) inside `async def` freezes every task
 
 ## 4. Practical exercises
 
@@ -138,3 +139,18 @@ Status values: assigned · attempted · completed · reviewed.
 ### 2026-11-26 — Phase 1 — Functions in depth + comprehensions
 - **Concepts introduced (Level 1):** keyword-only args (bare `*`), `*args`, `**kwargs`, `**dict` unpacking, list/set comprehensions, generator expressions (including nested `for ... for ...`), `collections.Counter`, `Iterable` type hints, `set.issubset`, extracting a shared helper for reuse.
 - **Questions asked:** Q1 bare `*` → ✅. Q2 `*args`/`**kwargs` values → 🔴 (didn't know; answer: `args=(1, 2)` tuple, `kwargs={'name': 'Asha'}` dict). Q3 JS filter/map → comprehension → 🟡 (right structure; missing `[]`, typo `r*`, `>=` vs `>`; did not guard `None` — `None > 2` raises TypeError in Python, unlike JS).
+
+### 2026-11-30 — Phase 1 — Intro to async/await
+- **Concepts introduced (Level 1):** `async def`/`await`, coroutine objects (calling without `await` doesn't run the function), `asyncio.gather` (≈ `Promise.all`), `asyncio.run` (starting the event loop explicitly), the blocking-call trap (`time.sleep` vs `asyncio.sleep`), `asyncio.to_thread`, `if __name__ == "__main__"`, the `type` alias statement (3.12).
+- **Questions asked:** Q1 coroutine without `await` → ✅ (correct, but repeated the explanation's wording, so re-check in the phase quiz in their own words). Q2 why `time.sleep` broke concurrency → 🔴 (described what sleep does; missing: `time.sleep` blocks the whole event loop/thread so no other task can run, while `await asyncio.sleep` hands control back). Q3 4 × 1s calls: sequential ≈ 4s, concurrent ≈ 1s → ✅.
+
+### 2026-12-04 — Phase 1 review quiz
+| # | Topic | Result | Correct answer (for revision) |
+|---|---|---|---|
+| 1 | `get_user()` vs `await get_user()` | 🔴 | Without `await` you get a coroutine object and nothing runs. `await` runs it and gives back the user. |
+| 2 | Blocking 3s PDF call in an `async def` endpoint, 10 users | 🔴 | It blocks the event loop, so requests are served one after another (the last waits ~30s). Fix: `def` endpoint (FastAPI runs it in a threadpool), `asyncio.to_thread`, or a Celery worker. Adding `await` alone doesn't help: the library isn't awaitable. |
+| 3 | `d["email"]` vs `d.get("email")` | 🔴 (forgot) | `KeyError` vs `None` |
+| 4 | `*args` / `**kwargs` | ✅ | `args=("a", "b")`, `kwargs={"limit": 5}` |
+| 5 | Method without `self` | 🔴 (forgot) | `TypeError: read_all() takes 0 positional arguments but 1 was given`, because Python passes the object automatically |
+
+**Score: 1/5.** Answers given right after an explanation were mostly correct; recall days later was weak. This is normal, and it shows these topics need spaced repetition. Recall warm-ups were added to the `learning-mentor` skill (2 questions at each session start).

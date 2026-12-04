@@ -212,3 +212,21 @@ Estimates assume about 14 hours per week. Do not start a phase until the previou
 - **Done:** The developer answered Q1 ✅, Q2 🔴, Q3 🟡 (logged). Committed on `feat/phase-1-functions-comprehensions` and opened PR #5.
 - **Commands run / results:** `uv run pytest -q` → 22 passed; `ruff check` → passed; `ruff format --check` → 9 files already formatted (run 2026-11-30, before the commit).
 - **Next step:** The developer merges PR #5 → last Phase 1 topic: an intro to `async`/`await` → the Phase 1 review quiz → Phase 2 (FastAPI) after approval.
+
+### 2026-11-30 — Phase 1 — Intro to async/await
+- **Session start:** PR #5 was confirmed merged (cf71ecc); `main` was pulled; baseline → 22 passed.
+- **Done:** Branch `feat/phase-1-async-intro`. Added `backend/src/backend/async_loading.py` (`parse_all_sequential`, `parse_all_concurrent` with `asyncio.gather`, and a runnable demo) and `backend/tests/test_async_loading.py` (5 tests: coroutine objects, ordering, concurrency speed-up, the blocking `time.sleep` trap, and the `asyncio.to_thread` fix). Async tests use `asyncio.run()`, so no pytest-asyncio dependency was added.
+- **Commands run / results:** `uv run pytest -q` → 27 passed (1.7s; the timing tests sleep); `ruff check` → passed after shortening one docstring (E501); `uv run python -m backend.async_loading` → sequential 2.01s, concurrent 0.50s.
+- **Known issues:** The timing-based tests use generous margins, but could be flaky on a very slow CI machine. Revisit in Phase 8 CI.
+- **Next step:** The developer answers the 3 questions → commit + PR → Phase 1 review quiz → Phase 2 after approval.
+
+### 2026-12-04 — Phase 1 — Async intro committed (PR #6)
+- **Done:** The developer answered Q1 ✅, Q2 🔴, Q3 ✅ (logged). Committed on `feat/phase-1-async-intro` and opened PR #6.
+- **Commands run / results:** `uv run pytest -q` → 27 passed (1.60s); `ruff check` → passed; `ruff format --check` → 11 files already formatted (run 2026-12-04, before the commit).
+- **Next step:** The developer merges PR #6 → Phase 1 review quiz (5 questions, including the blocking-call trap again) → verify the Phase 1 deliverables → Phase 2 (FastAPI) after approval.
+
+### 2026-12-04 — Phase 1 review quiz
+- **Done:** Phase 1 quiz given: 1/5 (details in LEARNING_LOG). A recall warm-up rule was added to the `learning-mentor` skill. These changes were added to PR #6.
+- **Phase 1 deliverables check:** Python 3.12 + uv ✅; `backend/` + `.gitignore` ✅; fundamentals code with tests (parser, ResumeSource, filters, async) ✅, 27 passing; Ruff decided ✅; phase quiz recorded ✅ (weak recall). In the current learning mode an independent task is optional and was not done.
+- **Decision pending:** The developer chooses between starting Phase 2 with revision woven in, or one short revision session first.
+- **Next step:** The developer merges PR #6 and chooses the option above.
