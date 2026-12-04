@@ -1,6 +1,6 @@
 # API_SPECIFICATION — HireSense AI
 
-> **All endpoints are PLANNED. None is implemented** (verified 2026-11-25).
+> Implemented so far: `GET /api/v1/health` (2026-12-04). Everything else is PLANNED.
 > Status legend: 📝 Planned · 🚧 In progress · ✅ Implemented (with the phase and test file). Update the status when an endpoint is built.
 
 ## 1. Conventions
@@ -28,7 +28,7 @@
 ### Health
 | Status | Method | Path | Auth | Phase | Notes |
 |---|---|---|---|---|---|
-| 📝 | GET | `/health` | none | 2 | `{status, version}`; DB/Redis checks are added later |
+| ✅ | GET | `/health` | none | 2 | `{status: "ok", version}`; DB/Redis checks are added later. Code: `app/modules/health/router.py`; tests: `tests/test_health.py` |
 
 ### Auth
 | Status | Method | Path | Auth | Phase | Request → Response |

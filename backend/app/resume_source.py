@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
 
-from backend.resume_parser import Resume, parse_resume
+from app.resume_parser import Resume, parse_resume
 
 
 @dataclass(frozen=True)

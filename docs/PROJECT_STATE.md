@@ -3,7 +3,7 @@
 > The living source of truth for project status. Read it at the start of every session and update it at the end (see the `session-handoff` skill).
 > **The repository wins over this file.** If they disagree, verify, then fix this file.
 
-**Last updated:** 2026-11-25 · **Current phase:** Phase 1 — Python fundamentals and environment (Step 1 done: tooling installed)
+**Last updated:** 2026-11-25 · **Current phase:** Phase 2 — FastAPI fundamentals (Step 1–2 done: layout, FastAPI installed, health endpoint)
 
 ---
 
@@ -22,8 +22,8 @@ Estimates assume about 14 hours per week. Do not start a phase until the previou
 | Phase | Week | Focus | Status |
 |---|---|---|---|
 | 0 | — | Claude instruction system and docs | ✅ Done (approved 2026-11-25) |
-| 1 | 1 | Python fundamentals and environment setup | 🟡 In progress |
-| 2 | 2 | FastAPI fundamentals | ⚪ Not started |
+| 1 | 1 | Python fundamentals and environment setup | ✅ Done (2026-12-04; quiz 1/5, revision ongoing) |
+| 2 | 2 | FastAPI fundamentals | 🟡 In progress |
 | 3 | 3 | PostgreSQL, SQLAlchemy, Alembic, JWT auth | ⚪ Not started |
 | 4 | 4 | Resume processing and background tasks (Redis/Celery) | ⚪ Not started |
 | 5 | 5 | Embeddings, pgvector, semantic search, basic RAG | ⚪ Not started |
@@ -51,7 +51,7 @@ Estimates assume about 14 hours per week. Do not start a phase until the previou
 
 **Phase 2 — FastAPI fundamentals**
 - [ ] The FastAPI app skeleton is set up following the module layout in `ARCHITECTURE.md`. Settings use `pydantic-settings`.
-- [ ] `GET /api/v1/health` implemented.
+- [x] `GET /api/v1/health` implemented (2026-12-04).
 - [ ] In-memory CRUD for job descriptions (routers, Pydantic v2 schemas, `Depends`, status codes, the error format) to learn the patterns before the DB arrives.
 - [ ] Exception handlers, logging setup, API tests with `TestClient`, and the OpenAPI docs reviewed.
 
@@ -91,7 +91,7 @@ Estimates assume about 14 hours per week. Do not start a phase until the previou
 
 ## 4. Current milestone
 
-**Phase 1 — Python fundamentals and environment.** Step 1 is done: uv and Python 3.12.16 are installed (TD-015). No `backend/` project or application code exists yet.
+**Phase 2 — FastAPI fundamentals.** Steps 1–2 are done: the `backend/app/` layout (TD-014), FastAPI/uvicorn installed, `GET /api/v1/health` with tests. Next: job description CRUD (in memory).
 
 ## 5. Pending tasks
 
@@ -103,7 +103,7 @@ Estimates assume about 14 hours per week. Do not start a phase until the previou
 
 - None. (The Python 3.12 blocker was resolved on 2026-11-25 through uv.)
 
-**Layout note:** `uv init --package` created `backend/src/backend/`, but `ARCHITECTURE.md` plans `backend/app/`. Decide at the start of Phase 2 (the TD-014 confirmation) whether to rename it to `app/` or update the docs. Do not change either silently.
+**Layout note:** Resolved 2026-12-04. The code moved to `backend/app/` (TD-014 accepted).
 
 ## 7. Known issues
 
@@ -116,7 +116,7 @@ Estimates assume about 14 hours per week. Do not start a phase until the previou
 |---|---|
 | Git repository | `Hiresense_ai/`, branch `main`, **no commits yet**, remote `origin` configured |
 | Files before Phase 0 | None (an empty repository) |
-| Application code | **None.** No `backend/` or `frontend/`, no packages installed |
+| Application code | (as of 2026-12-04) `backend/app/`: FastAPI app + health endpoint + Phase 1 modules; 30 tests. No `frontend/` |
 | System Python | `python3 --version` → `Python 3.9.6` (left untouched; the project uses uv-managed 3.12) |
 | Project Python | `uv python find 3.12` → `~/.local/share/uv/python/cpython-3.12-macos-aarch64-none/bin/python3.12`, `--version` → `Python 3.12.16` |
 | Tooling present | `git`; `psql` at `/opt/homebrew/bin/psql` (a Homebrew PostgreSQL client) |
@@ -230,3 +230,14 @@ Estimates assume about 14 hours per week. Do not start a phase until the previou
 - **Phase 1 deliverables check:** Python 3.12 + uv ✅; `backend/` + `.gitignore` ✅; fundamentals code with tests (parser, ResumeSource, filters, async) ✅, 27 passing; Ruff decided ✅; phase quiz recorded ✅ (weak recall). In the current learning mode an independent task is optional and was not done.
 - **Decision pending:** The developer chooses between starting Phase 2 with revision woven in, or one short revision session first.
 - **Next step:** The developer merges PR #6 and chooses the option above.
+
+### 2026-12-04 — Phase 2 — Steps 1–2: layout, FastAPI, health endpoint
+- **Done:** PR #6 merged (e6e29c9). Branch `feat/phase-2-fastapi-setup`. Moved `backend/src/backend/` → `backend/app/` (git mv; imports `backend.` → `app.`; the `hello` main() was removed; `__version__ = "0.1.0"`). `pyproject.toml`: removed `[build-system]`/`[project.scripts]`, set the description, added pytest `pythonpath`. Installed `fastapi` 0.165.1 and `uvicorn[standard]` 0.55.0 (runtime) and `httpx2` 2.18.0 (dev, TD-022; `httpx` removed). Added `app/main.py`, `app/modules/health/router.py`, `tests/test_health.py` (3 tests). Docs: TECH_DECISIONS (TD-014 accepted, TD-022), API_SPECIFICATION (health ✅), ARCHITECTURE, README run instructions.
+- **Commands run / results:** `uv sync` → old `backend` package uninstalled; `uv run pytest -q` → 30 passed, no warnings (after the httpx2 swap; before it, 1 StarletteDeprecationWarning); `ruff check` → passed; `ruff format --check` → clean; real server: `uvicorn app.main:app --port 8765` → `GET /api/v1/health` 200 `{"status":"ok","version":"0.1.0"}`, `GET /docs` 200.
+- **Known issues:** None. Not committed yet.
+- **Next step:** The developer answers 3 questions → commit + PR → Step 3: job description CRUD with Pydantic schemas (in memory).
+
+### 2026-12-04 — Phase 2 — Steps 1–2 committed (PR #7)
+- **Done:** The developer answered Q1 ✅, Q2 ✅, Q3 🟡 (logged). Committed on `feat/phase-2-fastapi-setup` and opened PR #7.
+- **Commands run / results:** `uv run pytest -q` → 30 passed; `ruff check` → passed; `ruff format --check` → clean (run before the commit).
+- **Next step:** The developer merges PR #7 → warm-up (2 recall questions) → Step 3: job description CRUD with Pydantic schemas (in memory).

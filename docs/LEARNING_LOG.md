@@ -95,6 +95,7 @@ _None recorded yet. A concept appears here only at Level 3 or above, with eviden
 - `*args` is a tuple and `**kwargs` is a dict
 - Comparing `None` with a number raises TypeError (JS returns false); guard with `is not None`
 - Blocking vs non-blocking: why `time.sleep` (or any blocking call) inside `async def` freezes every task
+- FastAPI `/docs`: the auto-generated interactive API docs (re-ask)
 
 ## 4. Practical exercises
 
@@ -154,3 +155,8 @@ Status values: assigned · attempted · completed · reviewed.
 | 5 | Method without `self` | 🔴 (forgot) | `TypeError: read_all() takes 0 positional arguments but 1 was given`, because Python passes the object automatically |
 
 **Score: 1/5.** Answers given right after an explanation were mostly correct; recall days later was weak. This is normal, and it shows these topics need spaced repetition. Recall warm-ups were added to the `learning-mentor` skill (2 questions at each session start).
+
+### 2026-12-04 — Phase 2 — FastAPI basics
+- **Concepts introduced (Level 1):** FastAPI app vs Express app, `APIRouter` + `include_router(prefix=...)`, route decorators (`@router.get`), returning objects instead of `res.json()`, Pydantic `BaseModel` response models, `Literal`, uvicorn (ASGI server) and `--reload`, automatic `/docs` (OpenAPI), `TestClient`, application vs package layout.
+- **Warm-up:** skipped (the Phase 1 quiz was given minutes earlier). Starts next session.
+- **Questions asked:** Q1 return instead of `res.json()` → ✅ (copied wording). Q2 where `/api/v1` comes from → ✅ (own words). Q3 where to see and test all endpoints → 🟡 (question unclear to the developer; answer: `/docs`, auto-generated, nothing to write). Re-ask Q3 in a warm-up.

@@ -6,7 +6,7 @@ Plain-Python versions of things recruiters will do later through the API and the
 from collections import Counter
 from collections.abc import Iterable
 
-from backend.resume_parser import Resume, unique_case_insensitive
+from app.resume_parser import Resume, unique_case_insensitive
 
 
 def filter_resumes(

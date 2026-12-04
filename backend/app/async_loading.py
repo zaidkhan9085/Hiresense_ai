@@ -3,15 +3,15 @@
 Later, HireSense waits on slow I/O: the database, Redis, the Gemini API. Async lets one
 process wait on many of those at once instead of one after another.
 
-Run the demo:  uv run python -m backend.async_loading
+Run the demo:  uv run python -m app.async_loading
 """
 
 import asyncio
 import time
 from collections.abc import Awaitable, Callable
 
-from backend.resume_parser import Resume, parse_resume
-from backend.resume_source import RawResume
+from app.resume_parser import Resume, parse_resume
+from app.resume_source import RawResume
 
 # A "fetcher" is any async function that takes a source id and returns a RawResume.
 type Fetcher = Callable[[str], Awaitable[RawResume]]

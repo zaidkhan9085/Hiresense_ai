@@ -7,8 +7,8 @@ import asyncio
 import inspect
 import time
 
-from backend.async_loading import parse_all_concurrent, parse_all_sequential
-from backend.resume_source import RawResume
+from app.async_loading import parse_all_concurrent, parse_all_sequential
+from app.resume_source import RawResume
 
 DELAY = 0.1
 IDS = ["a", "b", "c", "d"]  # sequential ≈ 0.4s, concurrent ≈ 0.1s

@@ -57,4 +57,14 @@ Resume HireSense AI using the session-handoff skill.
 
 ## Getting started
 
-Setup instructions will be added in Phase 1, once the Python environment is configured.
+Requires [uv](https://docs.astral.sh/uv/) (it installs Python 3.12 automatically).
+
+```bash
+cd backend
+uv sync                                   # create .venv and install dependencies
+uv run uvicorn app.main:app --reload      # start the API on http://127.0.0.1:8000
+uv run pytest                             # run the tests
+uv run ruff check . && uv run ruff format .
+```
+
+API docs: http://127.0.0.1:8000/docs · Health check: http://127.0.0.1:8000/api/v1/health

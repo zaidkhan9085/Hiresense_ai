@@ -1,7 +1,7 @@
 import pytest
 from factories import make_resume
 
-from backend.resume_filters import filter_resumes, merge_skills, skill_counts
+from app.resume_filters import filter_resumes, merge_skills, skill_counts
 
 ASHA = make_resume(name="Asha", experience_years=4.5, skills=["Python", "FastAPI", "Docker"])
 RAVI = make_resume(name="Ravi", experience_years=2, skills=["JavaScript", "React"])
