@@ -46,6 +46,7 @@ Each technology is introduced only in the phase that needs it. The rationale is 
 | [docs/API_SPECIFICATION.md](docs/API_SPECIFICATION.md) | Planned and implemented endpoints |
 | [docs/TECH_DECISIONS.md](docs/TECH_DECISIONS.md) | Architecture decision log |
 | [docs/LEARNING_LOG.md](docs/LEARNING_LOG.md) | Evidence-based learning progress |
+| [docs/CHEATSHEET.md](docs/CHEATSHEET.md) | One-page Python/FastAPI revision sheet |
 
 ## Working with Claude Code
 
@@ -57,12 +58,22 @@ Resume HireSense AI using the session-handoff skill.
 
 ## Getting started
 
-Requires [uv](https://docs.astral.sh/uv/) (it installs Python 3.12 automatically).
+Requires [uv](https://docs.astral.sh/uv/) (it installs Python 3.12 automatically) and **PostgreSQL 18 on port 5433** (see `docs/TECH_DECISIONS.md` TD-017):
+
+```bash
+brew install postgresql@18            # keg-only; set `port = 5433` in /opt/homebrew/var/postgresql@18/postgresql.conf
+brew services start postgresql@18
+PSQL=/opt/homebrew/opt/postgresql@18/bin/psql
+$PSQL -p 5433 -d postgres -c "CREATE ROLE hiresense LOGIN;"
+$PSQL -p 5433 -d postgres -c "CREATE DATABASE hiresense OWNER hiresense;"
+$PSQL -p 5433 -d postgres -c "CREATE DATABASE hiresense_test OWNER hiresense;"
+```
 
 ```bash
 cd backend
 uv sync                                   # create .venv and install dependencies
-cp .env.example .env                      # optional: local settings (HIRESENSE_* variables)
+cp .env.example .env                      # local settings (HIRESENSE_DATABASE_URL is required)
+uv run alembic upgrade head               # create/update the database tables
 uv run uvicorn app.main:app --reload      # start the API on http://127.0.0.1:8000
 uv run pytest                             # run the tests
 uv run ruff check . && uv run ruff format .

@@ -86,6 +86,8 @@ _None recorded yet. A concept appears here only at Level 3 or above, with eviden
 
 ## 3. Topics requiring revision
 
+> One-line answers for all of these: [`CHEATSHEET.md`](CHEATSHEET.md).
+
 - `None` and return-type hints (Python has one `None`; functions without `return` return `None`)
 - What `.venv` contains and how `uv.lock` rebuilds it
 - `dict[key]` (KeyError) vs `dict.get(key)` (None)
@@ -98,6 +100,7 @@ _None recorded yet. A concept appears here only at Level 3 or above, with eviden
 - FastAPI `/docs`: the auto-generated interactive API docs (re-ask)
 - `Depends` chain and `dependency_overrides` in tests
 - Why the service layer has no FastAPI imports (reuse without HTTP, plain unit tests)
+- Why migrations: versioned in Git, same schema everywhere, reversible
 
 ## 4. Practical exercises
 
@@ -180,3 +183,20 @@ Status values: assigned · attempted · completed · reviewed.
 - **Concepts introduced (Level 1):** exception handlers (`add_exception_handler`), a custom exception hierarchy (class attributes on `AppError`), `pydantic-settings` `BaseSettings` + env prefix + `.env`, `@lru_cache`, `logging.getLogger(__name__)` + `logger.exception`, HTTP middleware (`@app.middleware("http")`, `call_next`), the pytest `caplog` and `monkeypatch.setenv` fixtures.
 - **Questions asked:** Q1 why try/except left the router → ✅ (own words). Q2 why a generic 500 message → ✅ (added: security, no leaked internals). Q3 middleware in one sentence → ✅ (refined: runs before and after the endpoint). Best set so far; pace B appears to help.
 - Also explained: `isinstance` ≈ `instanceof` / a TS type guard.
+
+### 2026-12-08 — Phase 2 review quiz
+| # | Topic | Result | Correct answer (for revision) |
+|---|---|---|---|
+| 1 | `d["k"]` vs `d.get("k")` | skipped (4th time) | `KeyError` vs `None` |
+| 2 | Method without `self` | skipped (4th time) | `TypeError: ... takes 0 positional arguments but 1 was given` |
+| 3 | Blocking PDF library: `async def` or `def`? | 🟡 | `def` is right. Missing the why: FastAPI runs `def` endpoints in a threadpool, so the blocking call doesn't freeze the event loop for other users |
+| 4 | `Depends()` in one sentence | 🟡 | FastAPI calls the dependency function and passes its result (e.g. the service) into the endpoint. (The developer answered with its effect: "removed the global service") |
+| 5 | Why `exclude_unset=True` in PATCH | 🔴 (forgot) | So only the sent fields change; otherwise unsent fields become `None` and wipe data |
+
+**Phase 2 summary:** questions right after an explanation were mostly ✅ (Step 5: 3/3), but recall at quiz time was weak (0 ✅, 2 🟡). Q1/Q2 have been skipped 4 times. Offered: a one-page cheat sheet of the revision topics.
+
+### 2026-12-08 — Phase 3 — Step 1: database setup
+- **Decisions explained:** where PostgreSQL runs (TD-017), sync vs async (TD-018; the developer chose async).
+- **Concepts introduced (Level 1):** ORM model vs Pydantic schema, `DeclarativeBase`, `Mapped[...]` + `mapped_column`, nullable via `| None`, `server_default` vs `default`, CHECK constraints, naming conventions, `AsyncEngine` / `AsyncSession` / `async_sessionmaker`, `async with`, `yield` dependency for the DB session, Alembic (`revision --autogenerate`, `upgrade`, `downgrade`, `check`), reading generated migrations, a separate test database, `@pytest.mark.anyio`, `IntegrityError`, the 503 health status.
+- **Questions asked:** Q1 model vs schema → ✅. Q2 why migrations → 🟡 (said: easier, fewer syntax errors; missing: versioned in Git, identical schema on every machine/test/prod, downgrade, history). Q3 why a separate test DB → ✅.
+- **Cheat sheet:** requested for the end of the session → `docs/CHEATSHEET.md`.

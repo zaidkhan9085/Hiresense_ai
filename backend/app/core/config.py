@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     app_name: str = "HireSense AI"
     environment: Literal["development", "test", "production"] = "development"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    # Required, no default: the app refuses to start without it (set in backend/.env).
+    # Format: postgresql+asyncpg://USER[:PASSWORD]@HOST:PORT/DBNAME
+    database_url: str
 
 
 @lru_cache  # build Settings once, then reuse the same object (like a module-level singleton)

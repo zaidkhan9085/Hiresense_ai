@@ -24,8 +24,8 @@
 | TD-014 | Monorepo with a feature-module backend layout (`backend/app/`) | Accepted | 2 |
 | TD-015 | uv for Python install, venv and dependencies | Accepted | 1 |
 | TD-016 | Ruff for linting and formatting | Accepted | 1 |
-| TD-017 | Local PostgreSQL: Homebrew vs Docker | Open | 3 |
-| TD-018 | SQLAlchemy sync vs async driver | Open | 3 |
+| TD-017 | Local PostgreSQL 18 via Homebrew on port 5433 | Accepted | 3 |
+| TD-018 | Async SQLAlchemy + asyncpg | Accepted | 3 |
 | TD-019 | Hosting: AWS vs VPS | Open | 8 |
 | TD-020 | File storage: local disk vs S3-compatible | Open | 4 / 8 |
 | TD-021 | Human-in-the-loop, explainable scoring; synthetic data only | Accepted | all |
@@ -150,14 +150,20 @@ _TD-015 was decided on 2026-11-25. It is kept below in its original position, wi
 - **Trade-offs:** No type checking. mypy/pyright can be considered later as a separate decision.
 - **Status:** Accepted.
 
-### TD-017 — Local PostgreSQL: Homebrew vs Docker (Phase 3)
-- **Context:** `psql` is available through Homebrew. Docker is not installed, and Docker is scheduled for Phase 8.
-- **Options:** Homebrew PostgreSQL + pgvector (no Docker needed until Phase 8); install Docker early and use Compose for Postgres and Redis (closer to production).
-- **Trade-offs:** Learning-curve timing against environment parity. Redis in Phase 4 raises the same question.
+### TD-017 — Local PostgreSQL 18 via Homebrew on port 5433 (Phase 3) — Accepted 2026-12-08
+- **Context:** Homebrew `postgresql@14` was already running on 5432 with **another project's databases** (`mastodon_*`). The Homebrew `pgvector` formula (needed in Phase 5) builds only for PostgreSQL 18/19. Docker was not installed.
+- **Decision:** `brew install postgresql@18` (keg-only, not linked), `port = 5433`, run as a brew service. Role `hiresense`; DBs `hiresense` (dev) and `hiresense_test` (tests). PG14 is left untouched.
+- **Alternatives:** Reuse PG14 (would need a manual pgvector build, shared server); Docker now (closest to production, big install, early Docker learning, Docker Desktop licensing for larger companies).
+- **Trade-offs:** Two PostgreSQL servers on one Mac (watch the ports and use the full PG18 `psql` path). Local auth is `trust` (no password), acceptable for localhost dev only. Docker Compose still comes in Phase 8.
+- **Cost:** ₹0.
+- **Status:** Accepted.
 
-### TD-018 — SQLAlchemy sync vs async (Phase 3)
-- **Options:** sync (`psycopg` 3) with `def` endpoints, which is simpler and shares code easily with Celery; async (`asyncpg` / `psycopg` async) with `async def` endpoints, which is more scalable and modern but adds complexity, especially in Celery workers.
-- **To decide:** In Phase 3, after the async concepts in Phase 1–2.
+### TD-018 — Async SQLAlchemy + asyncpg (Phase 3) — Accepted 2026-12-08
+- **Decision:** `sqlalchemy[asyncio]` 2.x with the `asyncpg` driver; `AsyncSession` per request via `get_db_session`; DB-touching endpoints are `async def`. Alembic uses the async template. Tests use `NullPool` (each TestClient request runs in a fresh event loop).
+- **Reason:** The developer chose async (modern, common in interviews, scales well under I/O).
+- **Alternatives:** Sync SQLAlchemy + psycopg 3 with `def` endpoints (Claude's recommendation: simpler, easier to share with Celery).
+- **Trade-offs:** More complexity: no lazy loading in async (relationships must be eager-loaded with `selectinload`), event-loop/pool pitfalls in tests, and **Celery workers (Phase 4) are synchronous**, so they will need `asyncio.run(...)` around async service calls or a separate sync session. Revisit at Phase 4 start.
+- **Status:** Accepted.
 
 ### TD-019 — Hosting: AWS vs VPS (Phase 8)
 - **Options:** A VPS (Hetzner, DigitalOcean, Hostinger and similar) running Docker Compose, roughly ₹500–₹2,000 per month; AWS (EC2/Lightsail, optionally RDS), more resume-relevant and can use the free tier, with costs varying. Sentence Transformers needs about 2 GB+ of RAM.

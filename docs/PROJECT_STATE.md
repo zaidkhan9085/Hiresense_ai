@@ -3,7 +3,7 @@
 > The living source of truth for project status. Read it at the start of every session and update it at the end (see the `session-handoff` skill).
 > **The repository wins over this file.** If they disagree, verify, then fix this file.
 
-**Last updated:** 2026-11-25 · **Current phase:** Phase 2 — FastAPI fundamentals (Step 1–2 done: layout, FastAPI installed, health endpoint)
+**Last updated:** 2026-11-25 · **Current phase:** Phase 3 — PostgreSQL, SQLAlchemy, Alembic, JWT (Step 1 done: database setup)
 
 ---
 
@@ -23,8 +23,8 @@ Estimates assume about 14 hours per week. Do not start a phase until the previou
 |---|---|---|---|
 | 0 | — | Claude instruction system and docs | ✅ Done (approved 2026-11-25) |
 | 1 | 1 | Python fundamentals and environment setup | ✅ Done (2026-12-04; quiz 1/5, revision ongoing) |
-| 2 | 2 | FastAPI fundamentals | 🟡 In progress |
-| 3 | 3 | PostgreSQL, SQLAlchemy, Alembic, JWT auth | ⚪ Not started |
+| 2 | 2 | FastAPI fundamentals | ✅ Done (2026-12-08; quiz weak, revision ongoing) |
+| 3 | 3 | PostgreSQL, SQLAlchemy, Alembic, JWT auth | 🟡 In progress |
 | 4 | 4 | Resume processing and background tasks (Redis/Celery) | ⚪ Not started |
 | 5 | 5 | Embeddings, pgvector, semantic search, basic RAG | ⚪ Not started |
 | 6 | 6 | Hybrid search, reranking, candidate matching, evaluation | ⚪ Not started |
@@ -56,8 +56,8 @@ Estimates assume about 14 hours per week. Do not start a phase until the previou
 - [x] Exception handlers, logging setup and API tests with `TestClient` (2026-12-08). The developer was pointed to `/docs`; whether they reviewed it is not confirmed.
 
 **Phase 3 — Database and auth**
-- [ ] The PostgreSQL environment is decided (TD-017). The sync/async driver is decided (TD-018).
-- [ ] SQLAlchemy 2 models and Alembic migrations for `users` and `job_descriptions` (and `candidates` if time allows).
+- [x] The PostgreSQL environment is decided (TD-017: Homebrew PG 18 on 5433). The sync/async driver is decided (TD-018: async + asyncpg). (2026-12-08)
+- [ ] SQLAlchemy 2 models and Alembic migrations for `users` and `job_descriptions` (and `candidates` if time allows). — 2026-12-08: `job_descriptions` done (without `created_by`, added with users in Step 3/4); `users` pending.
 - [ ] Register/login/refresh/me endpoints, password hashing, JWT and the `require_role` RBAC.
 - [ ] Job description CRUD persisted. DB-backed tests are isolated.
 
@@ -91,48 +91,55 @@ Estimates assume about 14 hours per week. Do not start a phase until the previou
 
 ## 4. Current milestone
 
-**Phase 2 — FastAPI fundamentals.** All 5 steps are done (layout, health, job CRUD, `Depends`, errors/settings/logging). Next: the Phase 2 review quiz, then Phase 3 (PostgreSQL, SQLAlchemy, Alembic, JWT) after approval.
+**Phase 3 — PostgreSQL, SQLAlchemy, Alembic, JWT.** Step 1 is done (2026-12-08): PostgreSQL 18 on port 5433, async SQLAlchemy engine/session, Alembic with the first migration (`job_descriptions`), DB check in `/health`, tests on `hiresense_test`. The jobs API still uses the in-memory store. Next: Step 2, switch the jobs repository/service/router to the database (async).
+
+Phase 3 plan: Step 1 DB setup ✅ · Step 2 jobs on PostgreSQL · Step 3 users + password hashing + JWT login · Step 4 roles (RBAC) protecting endpoints + `created_by`.
 
 ## 5. Pending tasks
 
-1. Commit the Phase 0 docs when the developer asks (nothing is committed yet).
-2. Phase 1 Step 2: create `backend/` with `uv init`, pin Python 3.12, and add `.gitignore` (the developer runs the commands, with explanation).
-3. Phase 1 Step 3: decide on the linter/formatter (TD-016), then start the fundamentals exercises.
+1. Commit Phase 3 Step 1 and open a PR (after the developer answers the questions).
+2. Phase 3 Step 2: async `SqlJobRepository`, `async def` service/router, API tests against the test DB.
+3. Steps 3–4: users table, password hashing library choice, JWT, RBAC; add `job_descriptions.created_by`.
 
 ## 6. Blockers
 
-- None. (The Python 3.12 blocker was resolved on 2026-11-25 through uv.)
-
-**Layout note:** Resolved 2026-12-04. The code moved to `backend/app/` (TD-014 accepted).
+- None.
 
 ## 7. Known issues
 
-- **Workspace root:** the Git repository is `Hiresense_ai/`, inside the `zaid_fastapi/` folder. Start Claude Code **inside `Hiresense_ai/`**, so that `CLAUDE.md` and `.claude/skills/` are loaded automatically.
-- The developer's MoneyTV reference skill was mentioned in the Phase 0 brief but was not included in it. The skills follow the structure described in the brief (frontmatter, activation, rules, guidelines, examples, reuse checks, restrictions).
+- **Workspace root:** the Git repository is `Hiresense_ai/`, inside the `zaid_fastapi/` folder. Start Claude Code **inside `Hiresense_ai/`**, so that `CLAUDE.md` and `.claude/skills/` load automatically.
+- **Two PostgreSQL servers:** HireSense uses `postgresql@18` on **port 5433** (keg-only; its binaries are in `/opt/homebrew/opt/postgresql@18/bin/`). The default `psql` on PATH is **version 14 on 5432**, which belongs to another project (`mastodon_*` databases): never modify or stop it. Use `/opt/homebrew/opt/postgresql@18/bin/psql -p 5433 -U hiresense -d hiresense`.
+- **Local DB auth is `trust`** (Homebrew default, localhost only, no password). Production must use a password in `HIRESENSE_DATABASE_URL` (Phase 8).
+- Timing-based async tests (`test_async_loading.py`) could be flaky on slow CI (Phase 8).
+- The MoneyTV reference skill mentioned in the Phase 0 brief was never provided.
 
-## 8. Last verified state (2026-11-25)
+## 8. Last verified state (2026-12-08)
 
 | Check | Result |
 |---|---|
-| Git repository | `Hiresense_ai/`, branch `main`, **no commits yet**, remote `origin` configured |
-| Files before Phase 0 | None (an empty repository) |
-| Application code | (as of 2026-12-04) `backend/app/`: FastAPI app + health endpoint + Phase 1 modules; 30 tests. No `frontend/` |
-| System Python | `python3 --version` → `Python 3.9.6` (left untouched; the project uses uv-managed 3.12) |
-| Project Python | `uv python find 3.12` → `~/.local/share/uv/python/cpython-3.12-macos-aarch64-none/bin/python3.12`, `--version` → `Python 3.12.16` |
-| Tooling present | `git`; `psql` at `/opt/homebrew/bin/psql` (a Homebrew PostgreSQL client) |
-| Tooling | `uv 0.13.10` (Homebrew, installed 2026-11-25). Absent: `docker`, `pyenv` |
+| Git | `main` at PR #10 merge; working branch `feat/phase-3-database` (not committed yet) |
+| Application code | `backend/app/`: FastAPI app, `core/` (config, errors, logging), `db/` (base, session), `modules/health`, `modules/jobs` (in-memory API + SQLAlchemy model), Phase 1 learning modules; `alembic/` with 1 migration. No `frontend/` |
+| Tests | `uv run pytest -q` → 68 passed (needs PostgreSQL 18 running on 5433) |
+| Python | uv 0.13.10; CPython 3.12.16 (uv-managed); system Python 3.9.6 untouched |
+| Key packages | fastapi 0.165.1, uvicorn 0.55.0, pydantic 2.14.4, pydantic-settings 2.16.4, sqlalchemy 2.1.10, asyncpg 0.32.0, alembic 1.20.1; dev: pytest 9.2.0, ruff 0.17.6, httpx2 2.18.0 |
+| Services (Homebrew) | `postgresql@18` 18.7 on 5433 (HireSense: role `hiresense`, DBs `hiresense`, `hiresense_test`); `postgresql@14` 14.24 on 5432 (other project, do not touch); `redis` 8.10.0 running |
+| Absent | Docker, pgvector (Phase 5: `brew install pgvector`, which supports PG 18) |
 
-## 9. Verification results
+## 9. Verification results (latest)
 
 | Date | What | Command | Result |
 |---|---|---|---|
-| 2026-11-25 | Skill frontmatter | Python script parsed the `---` header of each `SKILL.md` | 5/5 have `name` + `description`, `name` matches the folder, no extra keys |
-| 2026-11-25 | No application code | `find` for *.py, *.ts, *.js, pyproject.toml, package.json, Dockerfile, *.yml | None found |
-| — | Tests | — | Not applicable (no code yet) |
+| 2026-12-08 | Test suite | `uv run pytest -q` | 68 passed |
+| 2026-12-08 | Lint/format | `ruff check .` / `ruff format --check .` | clean |
+| 2026-12-08 | Models vs migrations | `uv run alembic check` | No new upgrade operations detected |
+| 2026-12-08 | Migration round trip (dev DB) | `alembic upgrade head` → `downgrade -1` → `upgrade head` | OK; table dropped and recreated; constraint names as expected |
+| 2026-12-08 | Real server | `uvicorn app.main:app` → `GET /api/v1/health` | 200 `{"status":"ok","version":"0.1.0","database":"ok"}` |
+
+Older results are in the session history below.
 
 ## 10. Next recommended task
 
-**Phase 1 Step 2:** create the `backend/` project with uv (`uv init`, Python 3.12 pinned, `.venv`, `pyproject.toml`) and a root `.gitignore`. Follow the `learning-mentor` loop: explain how venv/`pyproject.toml`/`uv.lock` compare with `node_modules`/`package.json`/`package-lock.json`, and let the developer run the commands.
+**Phase 3 Step 2:** move the jobs API onto PostgreSQL. Write an async `SqlJobRepository` (`select`, `session.add`, `commit`), make the service and the endpoints `async def`, use `get_db_session` via `Depends`, and run the API tests against `hiresense_test` with per-test cleanup. Explain the async session lifecycle and the "N+1 / lazy loading in async" pitfall.
 
 ## 11. Important constraints
 
@@ -279,3 +286,23 @@ Estimates assume about 14 hours per week. Do not start a phase until the previou
 - **Done:** The developer answered Q1–Q3 all ✅. The warm-up was skipped and folded into the Phase 2 quiz. Committed on `feat/phase-2-errors-settings-logging` and opened PR #10. The Phase 2 quiz was given (answers pending).
 - **Commands run / results:** `uv run pytest -q` → 63 passed; `ruff check` → passed; `ruff format --check` → clean (run before the commit).
 - **Next step:** The developer merges PR #10 and answers the Phase 2 quiz → verify the Phase 2 deliverables → Phase 3 after approval (first decision: TD-017, local PostgreSQL via Homebrew vs Docker; TD-018, sync vs async SQLAlchemy).
+
+### 2026-12-08 — Phase 2 review + Phase 3 environment findings
+- **Phase 2:** PR #10 merged. All deliverables are done (63 tests). Quiz: 0 ✅, 2 🟡, 1 🔴, 2 skipped (LEARNING_LOG). Phase 2 is marked done; revision continues.
+- **Environment found (read-only checks):** Homebrew `postgresql@14` 14.24 is **running** on the default port and holds **another project's databases** (`mastodon_development`, `mastodon_test`), so do not modify, upgrade or stop it. Homebrew `redis` 8.10.0 is running (useful in Phase 4). The Homebrew `pgvector` formula (1.0.0) builds only for `postgresql@18` and `@19`, so it cannot be used with PG14 without a manual source build. Docker is still not installed.
+- **Pending decisions (developer):** TD-017 (where Phase 3's PostgreSQL runs) and TD-018 (sync vs async SQLAlchemy). Options were presented with recommendations.
+- **Branch:** `feat/phase-3-database` (docs only so far, not committed).
+
+### 2026-12-08 — Phase 3 — Step 1: database setup
+- **Decisions (developer):** TD-017 = 1A (Homebrew PostgreSQL 18 on port 5433), TD-018 = 2B (async SQLAlchemy + asyncpg). Cheat sheet requested "at the end".
+- **Installed:** `brew install postgresql@18` (with `HOMEBREW_NO_AUTO_UPDATE`, `NO_INSTALLED_DEPENDENTS_CHECK`, `NO_INSTALL_UPGRADE` to protect PG14); keg-only, not linked. Port set to 5433 in `/opt/homebrew/var/postgresql@18/postgresql.conf`; `brew services start postgresql@18`. Created role `hiresense` and DBs `hiresense`, `hiresense_test`. PG14 verified still running and unchanged. Python: `sqlalchemy[asyncio]` 2.1.10, `asyncpg` 0.32.0, `alembic` 1.20.1.
+- **Code:** `app/core/config.py` (+ required `database_url`), `app/db/base.py` (`Base` with naming convention, `TimestampMixin`), `app/db/session.py` (async engine, NullPool in tests, `SessionFactory`, `get_db_session`, `DbSession`), `app/modules/jobs/models.py` (`JobDescription`, VARCHAR+CHECK enums, experience CHECK, status index). Alembic (async template): `alembic.ini` (dated file names, URL from settings), `alembic/env.py` (settings URL, `Base.metadata`, `disable_existing_loggers=False`), migration `87892ed192c0` create job_descriptions. `/health` is now `async def` with a `SELECT 1` check (503 + `degraded` if the DB is down). `backend/.env.example` (+ DB URL) and a local `backend/.env` (gitignored). Ruff: `known-third-party = ["alembic"]`.
+- **Tests:** `tests/conftest.py` (forces `hiresense_test` + `environment=test` before imports; session-scoped `alembic upgrade head`; `anyio_backend`), `tests/test_database.py` (`alembic check`, DB defaults, CHECK constraint via IntegrityError), the health tests (DB ok + 503 when down), and a config test (missing `database_url` fails fast).
+- **Commands run / results:** `alembic upgrade head` → `downgrade -1` → `upgrade head` on dev DB OK; `uv run pytest -q` → 68 passed; `ruff check`/`format --check` → clean (after splitting one long migration line); `alembic check` → no differences; real server `/health` → 200 with `database: ok`.
+- **Known issues:** see §7 (two PG servers, trust auth).
+- **Next step:** The developer answers the 3 questions → commit + PR → Step 2: jobs API on PostgreSQL.
+
+### 2026-12-08 — Phase 3 — Step 1 committed (PR #11)
+- **Done:** The developer answered Q1 ✅, Q2 🟡, Q3 ✅ (logged; the cheat sheet entry for migrations was expanded). Committed on `feat/phase-3-database` and opened PR #11.
+- **Commands run / results:** `uv run pytest -q` → 68 passed; `ruff check`/`format --check` → clean; `alembic check` → no differences (run before the commit).
+- **Next step:** The developer merges PR #11 → glance at CHEATSHEET.md → Step 2: jobs API on PostgreSQL.

@@ -35,3 +35,9 @@ def test_each_request_is_logged_without_query_string(caplog):
     app_logs = " ".join(r.getMessage() for r in caplog.records if r.name == "app.requests")
     assert "GET /api/v1/job-descriptions -> 200" in app_logs
     assert "secret-search" not in app_logs
+
+
+def test_missing_database_url_fails_fast(monkeypatch):
+    monkeypatch.delenv("HIRESENSE_DATABASE_URL", raising=False)
+    with pytest.raises(ValidationError, match="database_url"):
+        Settings(_env_file=None)
