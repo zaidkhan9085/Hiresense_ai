@@ -28,7 +28,7 @@
 ### Health
 | Status | Method | Path | Auth | Phase | Notes |
 |---|---|---|---|---|---|
-| ✅ | GET | `/health` | none | 2 | `{status: "ok", version}`; DB/Redis checks are added later. Code: `app/modules/health/router.py`; tests: `tests/test_health.py` |
+| ✅ | GET | `/health` | none | 2 | `{status: "ok"|"degraded", version, database: "ok"|"unavailable"}`; 503 when the DB is down (2026-12-08). A Redis check comes in Phase 4. Code: `app/modules/health/router.py`; tests: `tests/test_health.py` |
 
 ### Auth
 | Status | Method | Path | Auth | Phase | Request → Response |
