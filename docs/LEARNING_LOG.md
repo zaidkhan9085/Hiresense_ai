@@ -173,3 +173,10 @@ Status values: assigned · attempted · completed · reviewed.
 - **Concepts introduced (Level 1):** `Depends()`, dependency chains, `Annotated[T, Depends(fn)]` aliases, `app.dependency_overrides` for tests, `yield` fixtures (setup/teardown), testing the service without HTTP.
 - **Questions asked:** Q1 who calls `get_job_service` → 🟡 (FastAPI via `JobServiceDep`; missed the repository dependency first). Q2 what `dependency_overrides` does → 🔴. Q3 why service tests need no HTTP → 🔴.
 - **Observation:** "why" questions are getting harder and warm-ups were skipped twice; Steps 3–4 introduced many concepts at once. The developer was offered a pace change (A slower / B one-sentence summaries / C same). Choice pending.
+
+### 2026-12-08 — Phase 2 — Step 5: errors, settings, logging
+- **Pace changed to B** ("slightly faster"): a whole step per session, with an "In one sentence:" summary for each idea.
+- **Warm-up asked (carried over, third time):** skipped again, so it was folded into the Phase 2 quiz.
+- **Concepts introduced (Level 1):** exception handlers (`add_exception_handler`), a custom exception hierarchy (class attributes on `AppError`), `pydantic-settings` `BaseSettings` + env prefix + `.env`, `@lru_cache`, `logging.getLogger(__name__)` + `logger.exception`, HTTP middleware (`@app.middleware("http")`, `call_next`), the pytest `caplog` and `monkeypatch.setenv` fixtures.
+- **Questions asked:** Q1 why try/except left the router → ✅ (own words). Q2 why a generic 500 message → ✅ (added: security, no leaked internals). Q3 middleware in one sentence → ✅ (refined: runs before and after the endpoint). Best set so far; pace B appears to help.
+- Also explained: `isinstance` ≈ `instanceof` / a TS type guard.

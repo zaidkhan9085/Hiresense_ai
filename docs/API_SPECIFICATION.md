@@ -53,7 +53,7 @@
 | 🚧 | PATCH | `/job-descriptions/{job_id}` | owner recruiter, admin | 2/3 | `JobUpdate` |
 | 🚧 | DELETE | `/job-descriptions/{job_id}` | owner recruiter, admin | 2/3 | 204 |
 
-_🚧 Job descriptions (2026-12-04): all 5 endpoints work **in memory** (data is lost on restart), with **no auth yet** and errors in FastAPI's default `{"detail": ...}` shape. Remaining: the standard error body (Phase 2 Step 5), PostgreSQL and roles (Phase 3), pagination. Code: `app/modules/jobs/`; tests: `tests/test_jobs_api.py`._
+_🚧 Job descriptions (2026-12-04): all 5 endpoints work **in memory** (data is lost on restart), with **no auth yet**. Errors use the standard error body (2026-12-08). Remaining: PostgreSQL and roles (Phase 3), pagination. Code: `app/modules/jobs/`; tests: `tests/test_jobs_api.py`._
 
 ### Resumes
 | Status | Method | Path | Auth | Phase | Notes |
@@ -105,3 +105,15 @@ _Responses include the disclaimer field `"decision_support_only": true`._
 - Upload limits (size, count, MIME) are configurable through settings.
 - Rate limiting on auth and RAG endpoints (Phase 8).
 - No PII in logs. LLM calls use synthetic data only during development.
+
+## 5. Error codes (implemented 2026-12-08, `app/core/errors.py`)
+
+| HTTP | `code` | When |
+|---|---|---|
+| 422 | `VALIDATION_ERROR` | The request body, path or query failed Pydantic validation. `details` = list of `{loc, msg, type}`; the input is never echoed |
+| 404 / 405 / … | `NOT_FOUND`, `METHOD_NOT_ALLOWED`, … | Framework errors (unknown route, wrong method): the HTTP status name |
+| 404 | `JOB_NOT_FOUND` | The job description id doesn't exist. `details.job_id` |
+| 422 | `INVALID_JOB` | A PATCH would leave the job breaking a rule (e.g. min > max experience) |
+| 500 | `INTERNAL_ERROR` | An unexpected bug. Generic message; the traceback is logged server-side only |
+
+New domain errors subclass `AppError` (`app/core/exceptions.py`) with their own `status_code`, `code` and `message`; no handler changes are needed.

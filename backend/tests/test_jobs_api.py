@@ -91,7 +91,7 @@ def test_get_by_id():
 def test_get_unknown_id_returns_404():
     response = client.get(f"{URL}/00000000-0000-0000-0000-000000000000")
     assert response.status_code == 404
-    assert response.json() == {"detail": "Job description not found"}
+    assert response.json()["error"]["code"] == "JOB_NOT_FOUND"
 
 
 def test_get_with_invalid_uuid_returns_422():

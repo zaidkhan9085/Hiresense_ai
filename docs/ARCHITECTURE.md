@@ -1,6 +1,6 @@
 # ARCHITECTURE — HireSense AI
 
-> **Status: Proposed, partly implemented.** Implemented: `backend/app/main.py` (FastAPI app, `/api/v1` prefix) and `app/modules/health/` (Phase 2, 2026-12-04). Phase 1 learning modules (`resume_parser`, `resume_source`, `resume_filters`, `async_loading`) sit directly in `app/` for now and will move into `modules/` when their features are built. When a part is built, mark it ✅ with its phase. Decisions behind the choices are in `TECH_DECISIONS.md`.
+> **Status: Proposed, partly implemented.** Implemented: `backend/app/main.py` (FastAPI app, `/api/v1` prefix), `app/modules/health/`, `app/modules/jobs/` (in memory) (Phase 2, 2026-12-04), and `app/core/` (config, exceptions, error handlers, logging) (2026-12-08). Phase 1 learning modules (`resume_parser`, `resume_source`, `resume_filters`, `async_loading`) sit directly in `app/` for now and will move into `modules/` when their features are built. When a part is built, mark it ✅ with its phase. Decisions behind the choices are in `TECH_DECISIONS.md`.
 
 ## 1. High-level system
 

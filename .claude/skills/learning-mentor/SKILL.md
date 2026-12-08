@@ -49,6 +49,8 @@ The developer has limited time and chose to **learn by reading and questioning, 
 
 The original attempt-first approach (skeletons, hint levels) applies again only if the developer asks for it.
 
+**Pace (chosen 2026-12-08, option B, "slightly faster"):** finish a whole step per session rather than splitting it. For **every new idea**, add a bold **"In one sentence:"** line, the single thing to remember. Keep 3 questions per step and ask "why" questions in simple words.
+
 **Recall warm-up (added 2026-12-04):** at the start of each learning session, ask 2 quick questions from `LEARNING_LOG.md` → *Topics requiring revision* before new material. Remove a topic from the list after it has been answered correctly in two separate sessions. (Reason: the Phase 1 quiz showed answers given right after an explanation were good, but recall days later was weak.)
 
 ## Reviewing the developer's code
