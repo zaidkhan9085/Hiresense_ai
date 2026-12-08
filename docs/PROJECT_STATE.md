@@ -50,10 +50,10 @@ Estimates assume about 14 hours per week. Do not start a phase until the previou
 - [ ] The phase quiz and an independent task are recorded in `LEARNING_LOG.md`.
 
 **Phase 2 — FastAPI fundamentals**
-- [ ] The FastAPI app skeleton is set up following the module layout in `ARCHITECTURE.md`. Settings use `pydantic-settings`.
+- [x] The FastAPI app skeleton is set up following the module layout in `ARCHITECTURE.md`. Settings use `pydantic-settings` (2026-12-08).
 - [x] `GET /api/v1/health` implemented (2026-12-04).
-- [ ] In-memory CRUD for job descriptions (routers, Pydantic v2 schemas, `Depends`, status codes, the error format) to learn the patterns before the DB arrives. — 2026-12-04: CRUD, schemas, status codes and query/path params done; `Depends` done (Step 4); the error format (Step 5) pending.
-- [ ] Exception handlers, logging setup, API tests with `TestClient`, and the OpenAPI docs reviewed.
+- [x] In-memory CRUD for job descriptions (routers, Pydantic v2 schemas, `Depends`, status codes, the standard error format), completed 2026-12-08.
+- [x] Exception handlers, logging setup and API tests with `TestClient` (2026-12-08). The developer was pointed to `/docs`; whether they reviewed it is not confirmed.
 
 **Phase 3 — Database and auth**
 - [ ] The PostgreSQL environment is decided (TD-017). The sync/async driver is decided (TD-018).
@@ -91,7 +91,7 @@ Estimates assume about 14 hours per week. Do not start a phase until the previou
 
 ## 4. Current milestone
 
-**Phase 2 — FastAPI fundamentals.** Steps 1–3 are done: the layout, FastAPI, the health endpoint, and in-memory job description CRUD (schemas → repository → service → router). Step 4 (`Depends`) is done. Next: Step 5, the standard error format, settings (`pydantic-settings`) and logging.
+**Phase 2 — FastAPI fundamentals.** All 5 steps are done (layout, health, job CRUD, `Depends`, errors/settings/logging). Next: the Phase 2 review quiz, then Phase 3 (PostgreSQL, SQLAlchemy, Alembic, JWT) after approval.
 
 ## 5. Pending tasks
 
@@ -266,3 +266,16 @@ Estimates assume about 14 hours per week. Do not start a phase until the previou
 - **Done:** The developer answered Q1 🟡, Q2 🔴, Q3 🔴 and skipped the warm-up again. A pace change was offered (choice pending). Committed on `feat/phase-2-depends` and opened PR #9.
 - **Commands run / results:** `uv run pytest -q` → 53 passed; `ruff check` → passed; `ruff format --check` → clean (run before the commit).
 - **Next step:** The developer merges PR #9 and picks a pace (A/B/C) → Step 5: error format, settings, logging (split into smaller sub-steps if A).
+
+### 2026-12-08 — Phase 2 — Step 5: error format, settings, logging
+- **Session start:** PR #9 was confirmed merged (38efdd6); `main` was pulled; `uv sync`; baseline → 53 passed. The developer chose pace B ("slightly faster"), recorded in the `learning-mentor` skill and in memory.
+- **Done:** Branch `feat/phase-2-errors-settings-logging`. Added `pydantic-settings` 2.16.4. New `app/core/`: `config.py` (`Settings`, the `HIRESENSE_` env prefix, `.env`, `@lru_cache get_settings`), `exceptions.py` (`AppError` base with `status_code`/`code`/`message`/`details`), `errors.py` (handlers for AppError, RequestValidationError (no input echoed), Starlette HTTP errors, and unhandled exceptions → safe 500 + logged traceback), `logging.py` (`configure_logging`, a request-logging middleware that logs the path without the query string). `main.py` wires them in. `JobNotFoundError`/`InvalidJobError` now subclass `AppError`; the router lost all try/except. Added `backend/.env.example`. New tests: `tests/test_errors.py` (6), `tests/test_config_and_logging.py` (4); 2 job tests updated to the new error shape.
+- **Fixed during the work:** a script assertion error (nothing written, rerun); the logging test was too broad (matched the test client's own log line) and was narrowed to the `app.requests` logger; the `test_app` variable was renamed to avoid a pytest collection warning; Ruff reformatted 2 files.
+- **Commands run / results:** `uv run pytest -q` → 63 passed, no warnings; `ruff check` → passed; `ruff format --check` → 31 files already formatted; real server: unknown route → `NOT_FOUND`, unknown job → `JOB_NOT_FOUND` with `details.job_id`, empty title → 422 `VALIDATION_ERROR`; the server log shows one `app.requests` line per request.
+- **Known issues:** None. Not committed yet.
+- **Next step:** The developer answers the warm-up + 3 questions → commit + PR → Phase 2 review quiz → Phase 3 after approval.
+
+### 2026-12-08 — Phase 2 — Step 5 committed (PR #10)
+- **Done:** The developer answered Q1–Q3 all ✅. The warm-up was skipped and folded into the Phase 2 quiz. Committed on `feat/phase-2-errors-settings-logging` and opened PR #10. The Phase 2 quiz was given (answers pending).
+- **Commands run / results:** `uv run pytest -q` → 63 passed; `ruff check` → passed; `ruff format --check` → clean (run before the commit).
+- **Next step:** The developer merges PR #10 and answers the Phase 2 quiz → verify the Phase 2 deliverables → Phase 3 after approval (first decision: TD-017, local PostgreSQL via Homebrew vs Docker; TD-018, sync vs async SQLAlchemy).

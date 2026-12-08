@@ -30,6 +30,7 @@
 | TD-020 | File storage: local disk vs S3-compatible | Open | 4 / 8 |
 | TD-021 | Human-in-the-loop, explainable scoring; synthetic data only | Accepted | all |
 | TD-022 | `httpx2` instead of `httpx` for the TestClient | Accepted | 2 |
+| TD-023 | Error, config and logging conventions | Accepted | 2 |
 
 ---
 
@@ -169,4 +170,11 @@ _TD-015 was decided on 2026-11-25. It is kept below in its original position, wi
 - **Reason:** Starlette 1.10 (under FastAPI 0.165.1) emits `StarletteDeprecationWarning: Using httpx with starlette.testclient is deprecated; install httpx2 instead.`
 - **Decision:** Dev dependency `httpx2` (2.18.0); `httpx` removed. Test-only; no runtime impact.
 - **Alternatives:** Keep `httpx` and ignore the warning (it would break when support is removed).
+- **Status:** Accepted.
+
+### TD-023 — Error, config and logging conventions (Phase 2) — Accepted 2026-12-08
+- **Decision:** (1) Domain errors subclass `AppError`, which carries `status_code`, `code` and `message`; central handlers produce `{"error": {code, message, details}}`, so routers have no try/except. (2) Validation errors return `loc`/`msg`/`type` only, never the input (PII safety). (3) Settings use `pydantic-settings` with the `HIRESENSE_` env prefix and `backend/.env` (gitignored; `.env.example` committed), invalid values fail at startup. (4) Standard `logging`; the request middleware logs method, path, status and duration, but **not** query strings or bodies.
+- **Reason:** One predictable error shape for the Next.js frontend; less repetition; privacy by default.
+- **Alternatives:** Per-router try/except → HTTPException (repetitive; the Step 3 approach); a mapping table from exception class to status in the handler (keeps HTTP numbers out of services, but every new error then needs a handler edit).
+- **Trade-offs:** `AppError` holds an HTTP status number, a small piece of HTTP knowledge inside services. Accepted because it is a plain `int`, with no FastAPI import, so Celery workers can still use the services.
 - **Status:** Accepted.

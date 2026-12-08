@@ -1,25 +1,28 @@
-"""Business logic for job descriptions. No FastAPI imports: it raises plain Python errors,
-and the router turns them into HTTP responses. (Later, Celery workers can reuse this too.)
+"""Business logic for job descriptions. No FastAPI imports: it raises AppError subclasses,
+and the handlers in app/core/errors.py turn them into HTTP responses.
+(Later, Celery workers can reuse this too.)
 """
 
 from datetime import UTC, datetime
-from typing import Any
 from uuid import UUID, uuid4
 
 from pydantic import ValidationError
 
+from app.core.exceptions import AppError
 from app.modules.jobs.repository import InMemoryJobRepository
 from app.modules.jobs.schemas import JobCreate, JobRead, JobStatus, JobUpdate
 
 
-class JobNotFoundError(Exception):
-    pass
+class JobNotFoundError(AppError):
+    status_code = 404
+    code = "JOB_NOT_FOUND"
+    message = "Job description not found"
 
 
-class InvalidJobError(Exception):
-    def __init__(self, errors: list[Any]) -> None:
-        super().__init__("Job description is invalid")
-        self.errors = errors
+class InvalidJobError(AppError):
+    status_code = 422
+    code = "INVALID_JOB"
+    message = "Job description is invalid"
 
 
 def _now() -> datetime:
@@ -46,7 +49,7 @@ class JobService:
     def get(self, job_id: UUID) -> JobRead:
         job = self.repository.get(job_id)
         if job is None:
-            raise JobNotFoundError(job_id)
+            raise JobNotFoundError(details={"job_id": str(job_id)})
         return job
 
     def update(self, job_id: UUID, changes: JobUpdate) -> JobRead:
@@ -61,9 +64,9 @@ class JobService:
         except ValidationError as error:
             # Leave out `input` (it holds UUID/datetime objects, which aren't JSON) and `ctx`.
             details = error.errors(include_url=False, include_context=False, include_input=False)
-            raise InvalidJobError(details) from error
+            raise InvalidJobError(details=details) from error
         return self.repository.save(updated)
 
     def delete(self, job_id: UUID) -> None:
         if not self.repository.delete(job_id):
-            raise JobNotFoundError(job_id)
+            raise JobNotFoundError(details={"job_id": str(job_id)})

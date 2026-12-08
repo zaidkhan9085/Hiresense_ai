@@ -39,4 +39,4 @@ def test_update_that_breaks_rules_raises_invalid_job_error(service):
     with pytest.raises(InvalidJobError) as caught:
         service.update(job.id, JobUpdate(max_experience_years=1))
 
-    assert "min_experience_years" in caught.value.errors[0]["msg"]
+    assert "min_experience_years" in caught.value.details[0]["msg"]
