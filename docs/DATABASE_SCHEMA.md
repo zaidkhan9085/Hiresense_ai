@@ -1,6 +1,6 @@
 # DATABASE_SCHEMA — HireSense AI
 
-> Implemented so far: `job_descriptions` (2026-12-08, see §1). Everything else in §2 is PROPOSED.
+> Implemented so far: `job_descriptions` (2026-12-08) and `users` (2026-12-10), see §1. Everything else in §2 is PROPOSED.
 > When a table is created through an Alembic migration, move it to **§1 Implemented schema**, with its migration ID and phase. Keep the proposed section for what remains.
 
 ## 1. Implemented schema
@@ -8,6 +8,7 @@
 | Table | Migration | Phase | Notes |
 |---|---|---|---|
 | `job_descriptions` | `87892ed192c0` (2026-12-08) | 3 | As in §2.2 **except `created_by`** (added with `users` in Phase 3 Step 3/4). Enums stored as VARCHAR(20) + CHECK (`ck_job_descriptions_employment_type`, `ck_job_descriptions_job_status`); `ck_job_descriptions_experience_range`; index `ix_job_descriptions_status`; `created_at`/`updated_at` default `now()`. Model: `app/modules/jobs/models.py` |
+| `users` | `32f790d0b551` (2026-12-10) | 3 | As in §2.1. `uq_users_email` (emails stored lower-case by the service); `role` VARCHAR(20) + CHECK (`ck_users_user_role`), default `recruiter`; `is_active` default `true`; `hashed_password` holds an Argon2 hash only (TD-024). Model: `app/modules/users/models.py` |
 
 Conventions in code: `app/db/base.py` naming convention (`pk_`, `ix_`, `uq_`, `ck_`, `fk_`); UUID primary keys generated in Python (`uuid4`).
 

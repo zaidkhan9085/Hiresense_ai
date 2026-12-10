@@ -31,6 +31,9 @@
 | TD-021 | Human-in-the-loop, explainable scoring; synthetic data only | Accepted | all |
 | TD-022 | `httpx2` instead of `httpx` for the TestClient | Accepted | 2 |
 | TD-023 | Error, config and logging conventions | Accepted | 2 |
+| TD-024 | Password hashing: `pwdlib` + Argon2 | Accepted | 3 |
+| TD-025 | JWT design: PyJWT, HS256, access 15 min + refresh 7 days | Accepted | 3 |
+| TD-026 | Open self-registration as `recruiter` (dev); role never set by the client | Accepted (revisit Phase 8) | 3 |
 
 ---
 
@@ -184,3 +187,24 @@ _TD-015 was decided on 2026-11-25. It is kept below in its original position, wi
 - **Alternatives:** Per-router try/except → HTTPException (repetitive; the Step 3 approach); a mapping table from exception class to status in the handler (keeps HTTP numbers out of services, but every new error then needs a handler edit).
 - **Trade-offs:** `AppError` holds an HTTP status number, a small piece of HTTP knowledge inside services. Accepted because it is a plain `int`, with no FastAPI import, so Celery workers can still use the services.
 - **Status:** Accepted.
+
+### TD-024 — Password hashing: `pwdlib[argon2]` (Phase 3) — Accepted 2026-12-10
+- **Decision:** Hash passwords with `pwdlib` using `PasswordHash.recommended()` (Argon2id). Hashing/verifying runs in `asyncio.to_thread` because it is CPU-bound. Unknown-email logins verify against a dummy hash so timing doesn't reveal which emails exist.
+- **Reason:** Argon2 is the current OWASP-recommended algorithm (memory-hard, costly on GPUs). `pwdlib` is maintained and used in the current FastAPI docs.
+- **Alternatives:** `passlib` + bcrypt (unmaintained, breaks with newer `bcrypt`, 72-byte password limit); `bcrypt` directly; `argon2-cffi` directly (pwdlib wraps it and makes future algorithm upgrades easier).
+- **Trade-offs:** One extra small dependency over `argon2-cffi`. Each login costs tens of ms of CPU, which is intended.
+- **Status:** Accepted (developer's choice).
+
+### TD-025 — JWT design (Phase 3) — Accepted 2026-12-10
+- **Decision:** `PyJWT`, HS256 with `HIRESENSE_JWT_SECRET` (env only, `SecretStr`, min 32 chars). Access token 15 min, refresh token 7 days (both configurable). Claims: `sub` (user id), `type` (`access`|`refresh`), `iat`, `exp`, `jti`. Tokens of the wrong type are rejected. Every request reloads the user, so a disabled or deleted user is blocked even with a valid token. Bearer header via `HTTPBearer` (JSON login body, not the OAuth2 form).
+- **Reason:** Implements TD-004. PyJWT is small, maintained and used by the FastAPI docs; HS256 is enough for one backend signing and checking its own tokens.
+- **Alternatives:** `python-jose` (less maintained); RS256 key pairs (useful when other services verify tokens; not needed now); server-side sessions.
+- **Trade-offs:** No revocation/rotation of refresh tokens yet (a stolen refresh token works until expiry). Possible later: store `jti` in Redis for logout/rotation. Revisit before deployment (Phase 8).
+- **Status:** Accepted (developer's choice of library).
+
+### TD-026 — Registration policy (Phase 3) — Accepted 2026-12-10, revisit Phase 8
+- **Decision:** `POST /auth/register` is open and always creates a `recruiter`; the request has no `role` field (extra fields are ignored). Admins will change roles via the admin user endpoints (Step 4); the first admin is created by a small script (Step 4).
+- **Reason:** Simple for local development and demos; a client can never make itself admin.
+- **Alternatives:** admin-only registration / invitations (safer for real PII; more work); default `viewer`.
+- **Trade-offs:** In production, open sign-up would let strangers become recruiters and see candidate data. Must be closed (admin-only or invite) before any real deployment.
+- **Status:** Accepted for development.

@@ -13,6 +13,8 @@ TEST_DATABASE_URL = os.environ.get(
 )
 os.environ["HIRESENSE_DATABASE_URL"] = TEST_DATABASE_URL
 os.environ["HIRESENSE_ENVIRONMENT"] = "test"
+# Test-only signing key (not a real secret): tests must not depend on your local .env.
+os.environ["HIRESENSE_JWT_SECRET"] = "test-only-jwt-secret-not-used-anywhere-else-0123456789"
 
 import asyncio  # noqa: E402  (imports after the env setup on purpose)
 
@@ -46,7 +48,7 @@ async def _empty_tables() -> None:
     from app.db.session import engine
 
     async with engine.begin() as connection:  # begin() = transaction that commits at the end
-        await connection.execute(text("TRUNCATE job_descriptions"))
+        await connection.execute(text("TRUNCATE job_descriptions, users"))
 
 
 @pytest.fixture
