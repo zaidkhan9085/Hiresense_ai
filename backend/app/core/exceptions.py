@@ -16,3 +16,11 @@ class AppError(Exception):
         self.message = message or self.message
         self.details = details
         super().__init__(self.message)
+
+
+class ForbiddenError(AppError):
+    """Logged in, but not allowed (wrong role, or not the owner). 401 = who are you? 403 = no."""
+
+    status_code = 403
+    code = "FORBIDDEN"
+    message = "You do not have permission to do this"

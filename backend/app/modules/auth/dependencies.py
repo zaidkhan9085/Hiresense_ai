@@ -1,4 +1,4 @@
-"""Auth dependencies. `CurrentUser` is what protected endpoints will ask for (Step 4).
+"""Auth dependencies: `CurrentUser` (any logged-in user) and role checks (`require_roles`).
 
 Flow: header "Authorization: Bearer <token>" -> decode JWT -> load user -> check active.
 """
@@ -8,12 +8,13 @@ from typing import Annotated
 from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from app.core.exceptions import AppError
+from app.core.exceptions import AppError, ForbiddenError
 from app.core.security import decode_token
 from app.db.session import DbSession
 from app.modules.auth.service import AuthService
 from app.modules.users.models import User
 from app.modules.users.repository import SqlUserRepository
+from app.modules.users.schemas import UserRole
 
 # Reads the Authorization header. auto_error=False: we raise our own error (standard body).
 # It also adds the "Authorize" button in /docs where you paste a token.
@@ -44,3 +45,22 @@ async def get_current_user(
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+def require_roles(*allowed: UserRole):
+    """Dependency FACTORY: returns a new dependency that only lets `allowed` roles through.
+
+    Like `requireRole("admin")` middleware in Express: the inner function "remembers"
+    `allowed` (a closure). Usage: Depends(require_roles(UserRole.ADMIN)).
+    """
+
+    async def check_role(user: CurrentUser) -> User:
+        if user.role not in allowed:
+            raise ForbiddenError()
+        return user
+
+    return check_role
+
+
+AdminUser = Annotated[User, Depends(require_roles(UserRole.ADMIN))]
+RecruiterOrAdmin = Annotated[User, Depends(require_roles(UserRole.RECRUITER, UserRole.ADMIN))]

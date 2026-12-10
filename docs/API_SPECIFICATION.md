@@ -43,19 +43,21 @@ _✅ Auth (2026-12-10, Phase 3 Step 3): `Authorization: Bearer <access_token>`; 
 ### Users (admin)
 | Status | Method | Path | Auth | Phase | Notes |
 |---|---|---|---|---|---|
-| 📝 | GET | `/users` | admin | 3 | paginated `UserRead` |
-| 📝 | PATCH | `/users/{user_id}` | admin | 3 | role / is_active |
+| ✅ | GET | `/users` | admin | 3 | `?page=1&page_size=20` (max 100) → `{items: UserRead[], total, page, page_size}` |
+| ✅ | PATCH | `/users/{user_id}` | admin | 3 | `{role?, is_active?}` (null rejected) → `UserRead`; 404 `USER_NOT_FOUND`; 409 `CANNOT_CHANGE_OWN_ACCOUNT` |
+
+_✅ Users admin (2026-12-10, Phase 3 Step 4). First admin: `uv run python -m scripts.create_admin`. Code: `app/modules/users/`; tests: `tests/test_users_api.py`._
 
 ### Job descriptions
 | Status | Method | Path | Auth | Phase | Notes |
 |---|---|---|---|---|---|
-| 🚧 | POST | `/job-descriptions` | recruiter, admin | 2 (memory) / 3 (DB) | `JobCreate` → 201 `JobRead` |
-| 🚧 | GET | `/job-descriptions` | any | 2/3 | filters: status, q |
-| 🚧 | GET | `/job-descriptions/{job_id}` | any | 2/3 | |
-| 🚧 | PATCH | `/job-descriptions/{job_id}` | owner recruiter, admin | 2/3 | `JobUpdate` |
-| 🚧 | DELETE | `/job-descriptions/{job_id}` | owner recruiter, admin | 2/3 | 204 |
+| ✅ | POST | `/job-descriptions` | recruiter, admin | 2 (memory) / 3 (DB) | `JobCreate` → 201 `JobRead` (`created_by` = caller) |
+| ✅ | GET | `/job-descriptions` | any | 2/3 | filters: status, q |
+| ✅ | GET | `/job-descriptions/{job_id}` | any | 2/3 | |
+| ✅ | PATCH | `/job-descriptions/{job_id}` | owner recruiter, admin | 2/3 | `JobUpdate`; 403 `FORBIDDEN` for others |
+| ✅ | DELETE | `/job-descriptions/{job_id}` | owner recruiter, admin | 2/3 | 204; 403 `FORBIDDEN` for others |
 
-_🚧 Job descriptions: all 5 endpoints are **stored in PostgreSQL** (since 2026-12-08, Phase 3 Step 2), with **no auth yet**. Errors use the standard error body (2026-12-08). Remaining: auth + roles + `created_by` (Phase 3 Steps 3–4), pagination. Code: `app/modules/jobs/`; tests: `tests/test_jobs_api.py`._
+_✅ Job descriptions (2026-12-10): stored in PostgreSQL, every endpoint needs a token (401), writes need recruiter/admin (403), and PATCH/DELETE need ownership unless admin (403). Remaining: pagination. Code: `app/modules/jobs/`; tests: `tests/test_jobs_api.py`, `tests/test_jobs_service.py`._
 
 ### Resumes
 | Status | Method | Path | Auth | Phase | Notes |

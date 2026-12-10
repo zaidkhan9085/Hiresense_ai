@@ -2,6 +2,8 @@
 
 import logging
 
+import pytest
+from factories import create_user_headers
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -11,6 +13,12 @@ from app.main import app
 
 client = TestClient(app)
 JOBS = "/api/v1/job-descriptions"
+
+
+@pytest.fixture
+def recruiter_headers(clean_db):
+    """Job endpoints need a logged-in user since Phase 3 Step 4."""
+    return create_user_headers("recruiter")[1]
 
 
 def test_unknown_route_uses_standard_shape():
@@ -28,9 +36,10 @@ def test_wrong_method_returns_405():
     assert response.json()["error"]["code"] == "METHOD_NOT_ALLOWED"
 
 
-def test_validation_error_lists_fields_and_never_echoes_input():
+def test_validation_error_lists_fields_and_never_echoes_input(recruiter_headers):
     secret = "candidate phone 98765 43210"
-    response = client.post(JOBS, json={"title": "", "description": secret, "location": "x" * 200})
+    payload = {"title": "", "description": secret, "location": "x" * 200}
+    response = client.post(JOBS, json=payload, headers=recruiter_headers)
 
     error = response.json()["error"]
     assert response.status_code == 422
@@ -42,8 +51,9 @@ def test_validation_error_lists_fields_and_never_echoes_input():
     assert secret not in response.text  # privacy: no input echoed back
 
 
-def test_domain_error_from_service_becomes_404():
-    response = client.get(f"{JOBS}/00000000-0000-0000-0000-000000000000")
+def test_domain_error_from_service_becomes_404(recruiter_headers):
+    url = f"{JOBS}/00000000-0000-0000-0000-000000000000"
+    response = client.get(url, headers=recruiter_headers)
 
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "JOB_NOT_FOUND"
