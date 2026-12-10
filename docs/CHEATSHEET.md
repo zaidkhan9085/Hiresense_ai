@@ -104,3 +104,12 @@ uv run alembic downgrade -1                         # undo the last one
 ```
 
 **24. One `AsyncSession` per request**, opened and closed by the `get_db_session` dependency (`async with` = open now, close automatically).
+
+**25. Saving with a session**: `add` stages, `commit` saves, `refresh` reloads what the database set.
+```python
+session.add(job)              # staged in memory, no SQL yet (so it's a plain def)
+await session.commit()        # INSERT/UPDATE sent and saved (like a transaction COMMIT)
+await session.refresh(job)    # re-read created_at / updated_at that PostgreSQL filled in
+```
+
+**26. `async def` or `def`?** Does the function `await` something (DB, HTTP)? → `async def`. Nothing to await (or a blocking library)? → plain `def`.

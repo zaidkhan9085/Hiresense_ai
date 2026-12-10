@@ -3,7 +3,7 @@
 > The living source of truth for project status. Read it at the start of every session and update it at the end (see the `session-handoff` skill).
 > **The repository wins over this file.** If they disagree, verify, then fix this file.
 
-**Last updated:** 2026-11-25 · **Current phase:** Phase 3 — PostgreSQL, SQLAlchemy, Alembic, JWT (Step 1 done: database setup)
+**Last updated:** 2026-11-25 · **Current phase:** Phase 3 — PostgreSQL, SQLAlchemy, Alembic, JWT (Steps 1–2 done: database setup, jobs on PostgreSQL)
 
 ---
 
@@ -91,15 +91,15 @@ Estimates assume about 14 hours per week. Do not start a phase until the previou
 
 ## 4. Current milestone
 
-**Phase 3 — PostgreSQL, SQLAlchemy, Alembic, JWT.** Step 1 is done (2026-12-08): PostgreSQL 18 on port 5433, async SQLAlchemy engine/session, Alembic with the first migration (`job_descriptions`), DB check in `/health`, tests on `hiresense_test`. The jobs API still uses the in-memory store. Next: Step 2, switch the jobs repository/service/router to the database (async).
+**Phase 3 — PostgreSQL, SQLAlchemy, Alembic, JWT.** Steps 1–2 are done (2026-12-08): PostgreSQL 18 + async SQLAlchemy + Alembic, and the jobs API now stores data in PostgreSQL (async repository/service/endpoints). Next: Step 3, users + password hashing + JWT login.
 
-Phase 3 plan: Step 1 DB setup ✅ · Step 2 jobs on PostgreSQL · Step 3 users + password hashing + JWT login · Step 4 roles (RBAC) protecting endpoints + `created_by`.
+Phase 3 plan: Step 1 DB setup ✅ · Step 2 jobs on PostgreSQL ✅ · Step 3 users + password hashing + JWT login · Step 4 roles (RBAC) protecting endpoints + `created_by`.
 
 ## 5. Pending tasks
 
-1. Commit Phase 3 Step 1 and open a PR (after the developer answers the questions).
-2. Phase 3 Step 2: async `SqlJobRepository`, `async def` service/router, API tests against the test DB.
-3. Steps 3–4: users table, password hashing library choice, JWT, RBAC; add `job_descriptions.created_by`.
+1. Merge PR #12 (Phase 3 Step 2: jobs on PostgreSQL).
+2. Step 3: `users` table + migration, password hashing library choice (pwdlib/argon2 vs passlib/bcrypt), register/login/refresh/me, JWT.
+3. Step 4: `require_role` RBAC, protect the job endpoints, add `job_descriptions.created_by` (migration).
 
 ## 6. Blockers
 
@@ -117,8 +117,8 @@ Phase 3 plan: Step 1 DB setup ✅ · Step 2 jobs on PostgreSQL · Step 3 users +
 
 | Check | Result |
 |---|---|
-| Git | `main` at PR #10 merge; working branch `feat/phase-3-database` (not committed yet) |
-| Application code | `backend/app/`: FastAPI app, `core/` (config, errors, logging), `db/` (base, session), `modules/health`, `modules/jobs` (in-memory API + SQLAlchemy model), Phase 1 learning modules; `alembic/` with 1 migration. No `frontend/` |
+| Git | `main` at PR #11 merge (ed1177c); working branch `feat/phase-3-jobs-on-postgres` (not committed yet) |
+| Application code | `backend/app/`: FastAPI app, `core/` (config, errors, logging), `db/` (base, session), `modules/health`, `modules/jobs` (async API on PostgreSQL), Phase 1 learning modules; `alembic/` with 1 migration. No `frontend/` |
 | Tests | `uv run pytest -q` → 68 passed (needs PostgreSQL 18 running on 5433) |
 | Python | uv 0.13.10; CPython 3.12.16 (uv-managed); system Python 3.9.6 untouched |
 | Key packages | fastapi 0.165.1, uvicorn 0.55.0, pydantic 2.14.4, pydantic-settings 2.16.4, sqlalchemy 2.1.10, asyncpg 0.32.0, alembic 1.20.1; dev: pytest 9.2.0, ruff 0.17.6, httpx2 2.18.0 |
@@ -139,7 +139,7 @@ Older results are in the session history below.
 
 ## 10. Next recommended task
 
-**Phase 3 Step 2:** move the jobs API onto PostgreSQL. Write an async `SqlJobRepository` (`select`, `session.add`, `commit`), make the service and the endpoints `async def`, use `get_db_session` via `Depends`, and run the API tests against `hiresense_test` with per-test cleanup. Explain the async session lifecycle and the "N+1 / lazy loading in async" pitfall.
+**Phase 3 Step 3:** users and login. `users` model + migration, choose and add a password-hashing library (record a TD), `POST /auth/register`, `POST /auth/login` (access + refresh JWT), `POST /auth/refresh`, `GET /auth/me`, and a `get_current_user` dependency. JWT secret from `HIRESENSE_JWT_SECRET` (env only).
 
 ## 11. Important constraints
 
@@ -306,3 +306,11 @@ Older results are in the session history below.
 - **Done:** The developer answered Q1 ✅, Q2 🟡, Q3 ✅ (logged; the cheat sheet entry for migrations was expanded). Committed on `feat/phase-3-database` and opened PR #11.
 - **Commands run / results:** `uv run pytest -q` → 68 passed; `ruff check`/`format --check` → clean; `alembic check` → no differences (run before the commit).
 - **Next step:** The developer merges PR #11 → glance at CHEATSHEET.md → Step 2: jobs API on PostgreSQL.
+
+### 2026-12-08 — Phase 3 — Step 2: jobs API on PostgreSQL
+- **Session start:** PR #11 was confirmed merged (ed1177c); `main` was pulled; `uv sync`; `alembic upgrade head` (dev DB already at head); baseline → 68 passed. Warm-up asked (answers pending).
+- **Done:** Branch `feat/phase-3-jobs-on-postgres`. `repository.py`: `InMemoryJobRepository` replaced by an async `SqlJobRepository(session)` (`add` (plain def: staging only), `get`, `list` with SQL filters (`status`, `title ILIKE`), ordered by `created_at, id`, `delete`, `commit_and_refresh`). `service.py`: all methods `async`; the service decides when to commit; PATCH validates the merged result before changing the row; ORM → `JobRead.model_validate` (`from_attributes=True` added to `JobRead`). `dependencies.py`: chain `get_db_session → get_job_repository → get_job_service`. `router.py`: all endpoints `async def` + `await`. Tests: `clean_db` fixture in `conftest.py` (TRUNCATE before/after), API tests on the real test DB (the in-memory override was removed), a new persistence test reading the table directly, and service tests rewritten as async DB tests (including "invalid update leaves row unchanged").
+- **Commands run / results:** `uv run pytest -q` → 68 passed (first run after the change); `ruff check` → clean; `ruff format` → unchanged; no references to `InMemoryJobRepository` left; real server: create job → stop server → restart → `GET` 200 same job → `DELETE` 204 (dev DB left clean).
+- **Known issues:** none new.
+- **2026-12-10:** Q1 ✅, Q2 ⚠️ (commit vs refresh mixed up), Q3 ✅; warm-up skipped. Checks re-run, committed, PR #12 opened.
+- **Next step:** PR #12 merge → Step 3: users + password hashing + JWT login.

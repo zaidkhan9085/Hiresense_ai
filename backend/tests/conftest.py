@@ -14,7 +14,9 @@ TEST_DATABASE_URL = os.environ.get(
 os.environ["HIRESENSE_DATABASE_URL"] = TEST_DATABASE_URL
 os.environ["HIRESENSE_ENVIRONMENT"] = "test"
 
-import pytest  # noqa: E402  (imports after the env setup on purpose)
+import asyncio  # noqa: E402  (imports after the env setup on purpose)
+
+import pytest  # noqa: E402
 from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
 
@@ -36,3 +38,20 @@ def migrated_test_database():
 def anyio_backend():
     """Async tests (@pytest.mark.anyio) run on asyncio. anyio ships with FastAPI already."""
     return "asyncio"
+
+
+async def _empty_tables() -> None:
+    from sqlalchemy import text
+
+    from app.db.session import engine
+
+    async with engine.begin() as connection:  # begin() = transaction that commits at the end
+        await connection.execute(text("TRUNCATE job_descriptions"))
+
+
+@pytest.fixture
+def clean_db():
+    """For (sync) API tests that write data: start every test with empty tables."""
+    asyncio.run(_empty_tables())
+    yield
+    asyncio.run(_empty_tables())
