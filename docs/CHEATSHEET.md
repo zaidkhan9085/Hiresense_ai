@@ -127,3 +127,19 @@ token = create_token(user.id, "access")    # header.payload.signature, signed wi
 user_id = decode_token(token, "access")    # checks signature + expiry + type, else 401
 # request header: Authorization: Bearer <access_token>
 ```
+
+**29. 401 vs 403**: 401 = "who are you?" (no/invalid token). 403 = "I know you, but no" (wrong role or not the owner).
+
+**30. Role check with a dependency factory** (like Express `requireRole("admin")` middleware):
+```python
+def require_roles(*allowed):
+    async def check_role(user: CurrentUser) -> User:   # inner function remembers `allowed`
+        if user.role not in allowed:
+            raise ForbiddenError()                     # 403
+        return user
+    return check_role
+
+AdminUser = Annotated[User, Depends(require_roles(UserRole.ADMIN))]
+router = APIRouter(dependencies=[Depends(get_current_user)])   # protects EVERY route in it
+```
+Role = dependency (who may call this endpoint). Ownership = service (is THIS job yours?).

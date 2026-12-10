@@ -3,7 +3,7 @@
 > The living source of truth for project status. Read it at the start of every session and update it at the end (see the `session-handoff` skill).
 > **The repository wins over this file.** If they disagree, verify, then fix this file.
 
-**Last updated:** 2026-11-25 · **Current phase:** Phase 3 — PostgreSQL, SQLAlchemy, Alembic, JWT (Steps 1–3 done: database setup, jobs on PostgreSQL, users + JWT login)
+**Last updated:** 2026-11-25 · **Current phase:** Phase 3 — PostgreSQL, SQLAlchemy, Alembic, JWT (Steps 1–4 done; Phase 3 quiz + review pending)
 
 ---
 
@@ -57,9 +57,9 @@ Estimates assume about 14 hours per week. Do not start a phase until the previou
 
 **Phase 3 — Database and auth**
 - [x] The PostgreSQL environment is decided (TD-017: Homebrew PG 18 on 5433). The sync/async driver is decided (TD-018: async + asyncpg). (2026-12-08)
-- [ ] SQLAlchemy 2 models and Alembic migrations for `users` and `job_descriptions` (and `candidates` if time allows). — 2026-12-08: `job_descriptions` done (without `created_by`, added with users in Step 3/4); `users` pending.
-- [ ] Register/login/refresh/me endpoints, password hashing, JWT and the `require_role` RBAC.
-- [ ] Job description CRUD persisted. DB-backed tests are isolated.
+- [x] SQLAlchemy 2 models and Alembic migrations for `users` and `job_descriptions` (2026-12-10; `candidates` moved to Phase 4 with resumes).
+- [x] Register/login/refresh/me endpoints, password hashing, JWT and the `require_roles` RBAC. (2026-12-10)
+- [x] Job description CRUD persisted. DB-backed tests are isolated. (2026-12-08/10)
 
 **Phase 4 — Resume processing**
 - [ ] A synthetic resume dataset (PDF and DOCX) in `data/synthetic/`.
@@ -91,16 +91,15 @@ Estimates assume about 14 hours per week. Do not start a phase until the previou
 
 ## 4. Current milestone
 
-**Phase 3 — PostgreSQL, SQLAlchemy, Alembic, JWT.** Steps 1–3 are done: PostgreSQL 18 + async SQLAlchemy + Alembic (12-08), jobs stored in PostgreSQL (12-08), and users + Argon2 password hashing + JWT register/login/refresh/me (12-10). Next: Step 4, roles (RBAC) on the job endpoints + `created_by`.
+**Phase 3 — PostgreSQL, SQLAlchemy, Alembic, JWT.** Steps 1–3 are done: PostgreSQL 18 + async SQLAlchemy + Alembic (12-08), jobs stored in PostgreSQL (12-08), and users + Argon2 password hashing + JWT register/login/refresh/me (12-10). Step 4 (12-10): RBAC with `require_roles`, job ownership, `created_by`, admin user endpoints, `create_admin` script. Next: Phase 3 quiz and review, then Phase 4 after the developer's approval.
 
-Phase 3 plan: Step 1 DB setup ✅ · Step 2 jobs on PostgreSQL ✅ · Step 3 users + password hashing + JWT login ✅ · Step 4 roles (RBAC) protecting endpoints + `created_by`.
+Phase 3 plan: Step 1 DB setup ✅ · Step 2 jobs on PostgreSQL ✅ · Step 3 users + password hashing + JWT login ✅ · Step 4 roles (RBAC) protecting endpoints + `created_by` ✅.
 
 ## 5. Pending tasks
 
-1. Merge PR #13 (Phase 3 Step 3: users + JWT login).
-2. Developer adds `HIRESENSE_JWT_SECRET` to their local `backend/.env` (the dev server won't start without it; see README).
-3. Step 4: `require_role` RBAC, protect the job endpoints, `job_descriptions.created_by` (migration), admin user endpoints (`GET /users`, `PATCH /users/{id}`), a script to create the first admin.
-4. Phase 3 quiz (includes the skipped warm-ups #1 and #13).
+1. Merge PR #14 (Phase 3 Step 4: RBAC).
+2. Phase 3 quiz (includes the skipped warm-ups: cheat sheet #1 and #13) and Phase 3 review.
+3. Phase 4 starts only after the developer approves (first decisions: TD-020 file storage; Celery sync/async with TD-018).
 
 ## 6. Blockers
 
@@ -119,9 +118,9 @@ Phase 3 plan: Step 1 DB setup ✅ · Step 2 jobs on PostgreSQL ✅ · Step 3 use
 
 | Check | Result |
 |---|---|
-| Git | `main` at PR #12 merge (b0da8b8); working branch `feat/phase-3-users-auth` (not committed yet) |
-| Application code | `backend/app/`: FastAPI app, `core/` (config, errors, logging), `db/` (base, session), `modules/health`, `core/security.py`, `modules/jobs` (async API on PostgreSQL), `modules/users`, `modules/auth`, Phase 1 learning modules; `alembic/` with 2 migrations. No `frontend/` |
-| Tests | `uv run pytest -q` → 94 passed (needs PostgreSQL 18 running on 5433) |
+| Git | `main` at PR #13 merge (bc9b0bb); working branch `feat/phase-3-rbac` (not committed yet) |
+| Application code | `backend/app/`: FastAPI app, `core/` (config, errors, logging), `db/` (base, session), `modules/health`, `core/security.py`, `modules/jobs` (async API on PostgreSQL), `modules/users`, `modules/auth`, Phase 1 learning modules; `alembic/` with 3 migrations; `scripts/create_admin.py`. No `frontend/` |
+| Tests | `uv run pytest -q` → 118 passed (needs PostgreSQL 18 running on 5433) |
 | Python | uv 0.13.10; CPython 3.12.16 (uv-managed); system Python 3.9.6 untouched |
 | Key packages | fastapi 0.165.1, uvicorn 0.55.0, pydantic 2.14.4, pydantic-settings 2.16.4, sqlalchemy 2.1.10, asyncpg 0.32.0, alembic 1.20.1, pwdlib 0.4.2 (+ argon2-cffi 25.1.0), pyjwt 2.15.1, email-validator 2.4.0; dev: pytest 9.2.0, ruff 0.17.6, httpx2 2.18.0 |
 | Services (Homebrew) | `postgresql@18` 18.7 on 5433 (HireSense: role `hiresense`, DBs `hiresense`, `hiresense_test`); `postgresql@14` 14.24 on 5432 (other project, do not touch); `redis` 8.10.0 running |
@@ -131,6 +130,10 @@ Phase 3 plan: Step 1 DB setup ✅ · Step 2 jobs on PostgreSQL ✅ · Step 3 use
 
 | Date | What | Command | Result |
 |---|---|---|---|
+| 2026-12-10 | Test suite (Step 4) | `uv run pytest -q` | 118 passed |
+| 2026-12-10 | Lint/format (Step 4) | `ruff check .` / `ruff format --check .` | clean |
+| 2026-12-10 | Migration `7eb8f5e2fb3f` round trip | `downgrade -1` → `upgrade head` → `alembic check` | OK; no new upgrade operations |
+| 2026-12-10 | Real server RBAC | admin via script; admin PATCH role → viewer; recruiter POST job; viewer GET/POST; recruiter GET /users; no token; admin DELETE other's job | created; 200; 201 with created_by; 200/403; 403; 401; 204; dev DB cleaned (0 jobs, 0 users) |
 | 2026-12-10 | Test suite | `uv run pytest -q` | 94 passed |
 | 2026-12-10 | Lint/format | `ruff check .` / `ruff format --check .` | clean |
 | 2026-12-10 | Migration round trip (dev DB) | `alembic upgrade head` → `downgrade -1` → `upgrade head` → `alembic check` | OK; no new upgrade operations |
@@ -145,7 +148,7 @@ Older results are in the session history below.
 
 ## 10. Next recommended task
 
-**Phase 3 Step 4:** RBAC. A `require_role(...)` dependency; protect the job endpoints per API_SPECIFICATION §2 (viewer read-only, recruiter manages own jobs, admin everything); migration adding `job_descriptions.created_by` (FK → users.id); admin endpoints `GET /users`, `PATCH /users/{user_id}`; a `create_admin` script. Then the Phase 3 quiz.
+**Phase 3 quiz + review:** ask 5–6 recall questions covering Phase 3 (SQLAlchemy/async session, migrations, hashing, JWT, RBAC) plus the skipped warm-ups; verify all Phase 3 deliverables by running the suite; get approval for Phase 4 (resume upload + parsing, Celery, file storage decision TD-020).
 
 ## 11. Important constraints
 
@@ -328,3 +331,11 @@ Older results are in the session history below.
 - **Known issues:** local `backend/.env` has no `HIRESENSE_JWT_SECRET` yet (developer must add it; Claude did not write a secret into the file). Open registration (TD-026).
 - **Answers:** Q1 ✅, Q2 ⚠️ (why = user enumeration), Q3 ✅. Checks re-run, committed, PR #13 opened.
 - **Next step:** PR #13 merge → Step 4 RBAC.
+
+### 2026-12-10 — Phase 3 — Step 4: roles (RBAC), job ownership, admin users
+- **Session start:** PR #13 confirmed merged (bc9b0bb); `.env` has `HIRESENSE_JWT_SECRET` (checked for presence only, value not read); branch `feat/phase-3-rbac`; baseline → 94 passed.
+- **Done:** `ForbiddenError` (403) in `core/exceptions.py`. `require_roles(*roles)` dependency factory + `AdminUser`, `RecruiterOrAdmin` aliases. Jobs: router-level `Depends(get_current_user)`; POST/PATCH/DELETE need recruiter/admin; `JobService._ensure_can_modify` (admin any, recruiter own); `created_by` set from the token; `JobRead.created_by`. Migration `7eb8f5e2fb3f` (NOT NULL FK RESTRICT + index; stops with a clear message if ownerless jobs exist). Users admin: `UserUpdate` (null rejected), `UserPage`, `SqlUserRepository.list_page`, `UserService` (404, 409 on own account), router `GET /users`, `PATCH /users/{id}`. `scripts/create_admin.py` (hidden password prompt; creates or promotes). Tests: `factories.insert_user` / `create_user_headers`; jobs API tests run as a recruiter by default + 6 RBAC tests; service tests take an actor + 3 ownership tests; DB tests (FK, RESTRICT); `test_users_api.py` (10); `test_create_admin_script.py` (3); `test_errors.py` and the logging test now send a token.
+- **Commands run / results:** see §9 (118 passed; ruff clean; migration round trip + `alembic check` OK; real-server RBAC check OK, dev DB cleaned).
+- **Known issues:** none new (TD-025/TD-026 follow-ups still open).
+- **Answers:** Q1 ✅ (code not named), Q2 ✅, Q3 ⚠️ (impersonation). Checks re-run, committed, PR #14 opened.
+- **Next step:** PR #14 merge → Phase 3 quiz + review → Phase 4 approval.

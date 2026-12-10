@@ -1,6 +1,7 @@
 import asyncio
 
 import pytest
+from factories import create_user_headers
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
@@ -13,6 +14,15 @@ client = TestClient(app)
 
 # Every test in this file runs against the real test database, emptied before and after.
 pytestmark = pytest.mark.usefixtures("clean_db")
+
+
+@pytest.fixture(autouse=True)
+def logged_in_as_recruiter(clean_db):
+    """By default every request is sent as a fresh recruiter (the most common real user)."""
+    user_id, headers = create_user_headers("recruiter")
+    client.headers.update(headers)
+    yield user_id
+    client.headers.pop("Authorization", None)
 
 
 def job_payload(**overrides):
@@ -41,7 +51,7 @@ def test_create_returns_201_with_id_defaults_and_timestamps():
     assert job["title"] == "Data Engineer"  # whitespace stripped
     assert job["status"] == "draft"  # default
     assert job["employment_type"] is None
-    assert {"id", "created_at", "updated_at"} <= job.keys()
+    assert {"id", "created_by", "created_at", "updated_at"} <= job.keys()
 
 
 @pytest.mark.parametrize(
@@ -151,3 +161,65 @@ def test_created_job_is_really_stored_in_postgresql():
 
     assert asyncio.run(load_titles()) == ["Stored Job"]
     assert job["created_at"]  # set by PostgreSQL (server_default=now())
+
+
+# --- auth and roles (Phase 3 Step 4) ------------------------------------------------------
+
+
+def test_every_job_endpoint_needs_a_token():
+    job = create_job()
+    no_auth = {"Authorization": ""}  # overrides the fixture's header for this request
+    job_url = f"{URL}/{job['id']}"
+    responses = [
+        client.get(URL, headers=no_auth),
+        client.get(job_url, headers=no_auth),
+        client.post(URL, json=job_payload(), headers=no_auth),
+        client.patch(job_url, json={"status": "open"}, headers=no_auth),
+        client.delete(job_url, headers=no_auth),
+    ]
+    assert [r.status_code for r in responses] == [401] * 5
+
+
+def test_created_by_is_the_logged_in_user(logged_in_as_recruiter):
+    job = create_job()
+    assert job["created_by"] == str(logged_in_as_recruiter)
+
+
+def test_created_by_in_the_body_is_ignored(logged_in_as_recruiter):
+    job = create_job(created_by="00000000-0000-0000-0000-000000000000")
+    assert job["created_by"] == str(logged_in_as_recruiter)
+
+
+def test_viewer_can_read_but_not_write():
+    job = create_job()
+    _, viewer = create_user_headers("viewer")
+    job_url = f"{URL}/{job['id']}"
+
+    assert client.get(URL, headers=viewer).status_code == 200
+    assert client.get(job_url, headers=viewer).status_code == 200
+    for response in [
+        client.post(URL, json=job_payload(), headers=viewer),
+        client.patch(job_url, json={"status": "open"}, headers=viewer),
+        client.delete(job_url, headers=viewer),
+    ]:
+        assert response.status_code == 403
+        assert response.json()["error"]["code"] == "FORBIDDEN"
+
+
+def test_recruiter_cannot_change_another_recruiters_job():
+    job = create_job()
+    _, other = create_user_headers("recruiter")
+    job_url = f"{URL}/{job['id']}"
+
+    assert client.patch(job_url, json={"status": "open"}, headers=other).status_code == 403
+    assert client.delete(job_url, headers=other).status_code == 403
+    assert client.get(job_url).json()["status"] == "draft"  # unchanged
+
+
+def test_admin_can_change_and_delete_any_job():
+    job = create_job()
+    _, admin = create_user_headers("admin")
+    job_url = f"{URL}/{job['id']}"
+
+    assert client.patch(job_url, json={"status": "open"}, headers=admin).status_code == 200
+    assert client.delete(job_url, headers=admin).status_code == 204

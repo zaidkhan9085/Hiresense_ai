@@ -70,5 +70,6 @@ class JobRead(JobBase):
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
+    created_by: UUID  # set by the server from the token, never by the client
     created_at: datetime
     updated_at: datetime

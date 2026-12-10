@@ -1,13 +1,12 @@
 """ORM model: the job_descriptions TABLE, written as a Python class (like a Prisma model).
 
 schemas.py = what the API accepts/returns (Pydantic). models.py = what the database stores.
-Step 2 switches the jobs API from the in-memory store to this table.
 """
 
 import uuid
 from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, Enum, Numeric, String, Text
+from sqlalchemy import CheckConstraint, Enum, ForeignKey, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base, TimestampMixin
@@ -51,4 +50,8 @@ class JobDescription(TimestampMixin, Base):
         default=JobStatus.DRAFT,
         server_default=JobStatus.DRAFT.value,
         index=True,
+    )
+    # Who created the job. RESTRICT: a user who owns jobs can't be deleted (deactivate instead).
+    created_by: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"), index=True
     )

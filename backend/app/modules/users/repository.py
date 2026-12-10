@@ -2,7 +2,7 @@
 
 import uuid
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.users.models import User
@@ -20,6 +20,12 @@ class SqlUserRepository:
 
     async def get_by_email(self, email: str) -> User | None:
         return await self.session.scalar(select(User).where(User.email == email.lower()))
+
+    async def list_page(self, *, offset: int, limit: int) -> tuple[list[User], int]:
+        query = select(User).order_by(User.created_at, User.id).offset(offset).limit(limit)
+        users = list(await self.session.scalars(query))
+        total = await self.session.scalar(select(func.count()).select_from(User))  # COUNT(*)
+        return users, total or 0
 
     async def commit_and_refresh(self, user: User) -> None:
         await self.session.commit()

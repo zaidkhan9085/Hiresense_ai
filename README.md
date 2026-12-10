@@ -76,6 +76,7 @@ cp .env.example .env                      # local settings (HIRESENSE_DATABASE_U
 # then set HIRESENSE_JWT_SECRET in .env (required), generated with:
 uv run python -c "import secrets; print(secrets.token_urlsafe(48))"
 uv run alembic upgrade head               # create/update the database tables
+uv run python -m scripts.create_admin     # create your first admin user (prompts for details)
 uv run uvicorn app.main:app --reload      # start the API on http://127.0.0.1:8000
 uv run pytest                             # run the tests
 uv run ruff check . && uv run ruff format .
