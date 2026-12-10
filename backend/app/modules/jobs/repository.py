@@ -1,28 +1,47 @@
-"""Data access for job descriptions. In memory for Phase 2; PostgreSQL replaces it in Phase 3.
+"""Data access for job descriptions: SQL queries only, no business rules.
 
-Only storage here, no business rules, so swapping the storage later doesn't touch the rules.
+Every method is `async` because talking to PostgreSQL is I/O: while we wait for the
+database, the event loop serves other requests.
 """
 
 from uuid import UUID
 
-from app.modules.jobs.schemas import JobRead
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.modules.jobs.models import JobDescription
+from app.modules.jobs.schemas import JobStatus
 
 
-class InMemoryJobRepository:
-    def __init__(self) -> None:
-        self._jobs: dict[UUID, JobRead] = {}  # "_" = internal, use the methods instead
+class SqlJobRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self.session = session
 
-    def save(self, job: JobRead) -> JobRead:
-        """Insert or replace (same id = replace)."""
-        self._jobs[job.id] = job
-        return job
+    def add(self, job: JobDescription) -> None:
+        # Plain def: add() only stages the object in memory, no database I/O happens yet.
+        # The INSERT is sent later, on commit.
+        self.session.add(job)
 
-    def get(self, job_id: UUID) -> JobRead | None:
-        return self._jobs.get(job_id)  # None if missing; [] would raise KeyError
+    async def get(self, job_id: UUID) -> JobDescription | None:
+        return await self.session.get(JobDescription, job_id)  # by primary key; None if missing
 
-    def list_all(self) -> list[JobRead]:
-        return list(self._jobs.values())  # dicts keep insertion order
+    async def list(
+        self, *, status: JobStatus | None = None, q: str | None = None
+    ) -> list[JobDescription]:
+        # Build the query step by step, like a query builder (Knex / Prisma `where`).
+        query = select(JobDescription).order_by(JobDescription.created_at, JobDescription.id)
+        if status is not None:
+            query = query.where(JobDescription.status == status)
+        if q:
+            query = query.where(JobDescription.title.ilike(f"%{q}%"))  # case-insensitive LIKE
+        result = await self.session.scalars(query)  # SQL runs here
+        return list(result)
 
-    def delete(self, job_id: UUID) -> bool:
-        """True if something was deleted."""
-        return self._jobs.pop(job_id, None) is not None
+    async def delete(self, job: JobDescription) -> None:
+        await self.session.delete(job)
+
+    async def commit_and_refresh(self, job: JobDescription | None = None) -> None:
+        """Save the transaction. Refresh reloads values the DATABASE set (created_at...)."""
+        await self.session.commit()
+        if job is not None:
+            await self.session.refresh(job)

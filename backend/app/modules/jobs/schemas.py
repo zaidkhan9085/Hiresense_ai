@@ -66,6 +66,9 @@ class JobUpdate(BaseModel):
 
 
 class JobRead(JobBase):
+    # from_attributes: build it from an ORM object (job.title) instead of only from a dict.
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     created_at: datetime
     updated_at: datetime

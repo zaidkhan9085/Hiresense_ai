@@ -1,23 +1,18 @@
+import asyncio
+
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 
+from app.db.session import SessionFactory
 from app.main import app
-from app.modules.jobs.dependencies import get_job_repository
-from app.modules.jobs.repository import InMemoryJobRepository
-from app.modules.jobs.schemas import JobCreate
-from app.modules.jobs.service import JobService
+from app.modules.jobs.models import JobDescription
 
 URL = "/api/v1/job-descriptions"
 client = TestClient(app)
 
-
-@pytest.fixture(autouse=True)  # autouse: runs around EVERY test in this file
-def repository():
-    # Give each test its own empty store by overriding the dependency.
-    repo = InMemoryJobRepository()
-    app.dependency_overrides[get_job_repository] = lambda: repo
-    yield repo  # the test runs here (code before = setup, code after = teardown)
-    app.dependency_overrides.clear()
+# Every test in this file runs against the real test database, emptied before and after.
+pytestmark = pytest.mark.usefixtures("clean_db")
 
 
 def job_payload(**overrides):
@@ -144,11 +139,15 @@ def test_delete_unknown_id_returns_404():
     assert client.delete(f"{URL}/00000000-0000-0000-0000-000000000000").status_code == 404
 
 
-# --- dependency injection -----------------------------------------------------------------
+# --- persistence ----------------------------------------------------------------------------
 
 
-def test_api_reads_from_the_injected_repository(repository):
-    # Seed data WITHOUT going through HTTP, then check the API sees it.
-    JobService(repository).create(JobCreate(title="Seeded Job", description="Added directly"))
+def test_created_job_is_really_stored_in_postgresql():
+    job = create_job(title="Stored Job")
 
-    assert [job["title"] for job in client.get(URL).json()] == ["Seeded Job"]
+    async def load_titles() -> list[str]:
+        async with SessionFactory() as session:  # a separate connection, outside the API
+            return list(await session.scalars(select(JobDescription.title)))
+
+    assert asyncio.run(load_titles()) == ["Stored Job"]
+    assert job["created_at"]  # set by PostgreSQL (server_default=now())

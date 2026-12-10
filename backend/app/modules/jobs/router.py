@@ -2,6 +2,8 @@
 
 No try/except needed: JobNotFoundError / InvalidJobError are AppErrors, and the handlers in
 app/core/errors.py turn them into 404 / 422 responses automatically.
+
+`async def` + `await`: every endpoint waits on PostgreSQL without blocking other requests.
 """
 
 from uuid import UUID
@@ -16,29 +18,29 @@ router = APIRouter(prefix="/job-descriptions", tags=["job-descriptions"])
 
 
 @router.post("", status_code=http_status.HTTP_201_CREATED)
-def create_job(data: JobCreate, service: JobServiceDep) -> JobRead:
+async def create_job(data: JobCreate, service: JobServiceDep) -> JobRead:
     # `data` comes from the JSON body; `service` is built by FastAPI via Depends
-    return service.create(data)
+    return await service.create(data)
 
 
 @router.get("")
-def list_jobs(
+async def list_jobs(
     service: JobServiceDep, status: JobStatus | None = None, q: str | None = None
 ) -> list[JobRead]:
     # Parameters not in the path become query params: /job-descriptions?status=open&q=python
-    return service.list(status=status, q=q)
+    return await service.list(status=status, q=q)
 
 
 @router.get("/{job_id}")
-def get_job(job_id: UUID, service: JobServiceDep) -> JobRead:  # job_id: from the path
-    return service.get(job_id)
+async def get_job(job_id: UUID, service: JobServiceDep) -> JobRead:  # job_id: from the path
+    return await service.get(job_id)
 
 
 @router.patch("/{job_id}")
-def update_job(job_id: UUID, changes: JobUpdate, service: JobServiceDep) -> JobRead:
-    return service.update(job_id, changes)
+async def update_job(job_id: UUID, changes: JobUpdate, service: JobServiceDep) -> JobRead:
+    return await service.update(job_id, changes)
 
 
 @router.delete("/{job_id}", status_code=http_status.HTTP_204_NO_CONTENT)
-def delete_job(job_id: UUID, service: JobServiceDep) -> None:
-    service.delete(job_id)
+async def delete_job(job_id: UUID, service: JobServiceDep) -> None:
+    await service.delete(job_id)

@@ -53,7 +53,7 @@
 | 🚧 | PATCH | `/job-descriptions/{job_id}` | owner recruiter, admin | 2/3 | `JobUpdate` |
 | 🚧 | DELETE | `/job-descriptions/{job_id}` | owner recruiter, admin | 2/3 | 204 |
 
-_🚧 Job descriptions (2026-12-04): all 5 endpoints work **in memory** (data is lost on restart), with **no auth yet**. Errors use the standard error body (2026-12-08). Remaining: PostgreSQL and roles (Phase 3), pagination. Code: `app/modules/jobs/`; tests: `tests/test_jobs_api.py`._
+_🚧 Job descriptions: all 5 endpoints are **stored in PostgreSQL** (since 2026-12-08, Phase 3 Step 2), with **no auth yet**. Errors use the standard error body (2026-12-08). Remaining: auth + roles + `created_by` (Phase 3 Steps 3–4), pagination. Code: `app/modules/jobs/`; tests: `tests/test_jobs_api.py`._
 
 ### Resumes
 | Status | Method | Path | Auth | Phase | Notes |
