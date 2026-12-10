@@ -33,10 +33,12 @@
 ### Auth
 | Status | Method | Path | Auth | Phase | Request → Response |
 |---|---|---|---|---|---|
-| 📝 | POST | `/auth/register` | none (or admin-only: decide in Phase 3) | 3 | `{email, password, full_name}` → 201 `UserRead` |
-| 📝 | POST | `/auth/login` | none | 3 | `{email, password}` → `{access_token, refresh_token, token_type}` |
-| 📝 | POST | `/auth/refresh` | refresh token | 3 | → new access token |
-| 📝 | GET | `/auth/me` | any role | 3 | → `UserRead` (never includes the password hash) |
+| ✅ | POST | `/auth/register` | none (open in dev, TD-026) | 3 | `{email, password (8–128), full_name}` → 201 `UserRead` (role always `recruiter`); 409 `EMAIL_ALREADY_REGISTERED`; 422 |
+| ✅ | POST | `/auth/login` | none | 3 | `{email, password}` → `{access_token, refresh_token, token_type: "bearer"}`; 401 `INVALID_CREDENTIALS` (same for unknown email and wrong password); 403 `USER_INACTIVE` |
+| ✅ | POST | `/auth/refresh` | refresh token (in body) | 3 | `{refresh_token}` → `{access_token, token_type}`; 401 `INVALID_TOKEN` (also for an access token) |
+| ✅ | GET | `/auth/me` | any role | 3 | → `UserRead` (never includes the password hash); 401 `NOT_AUTHENTICATED` / `INVALID_TOKEN`; 403 `USER_INACTIVE` |
+
+_✅ Auth (2026-12-10, Phase 3 Step 3): `Authorization: Bearer <access_token>`; tokens per TD-025. Code: `app/modules/auth/`, `app/core/security.py`; tests: `tests/test_auth_api.py`, `tests/test_security.py`._
 
 ### Users (admin)
 | Status | Method | Path | Auth | Phase | Notes |

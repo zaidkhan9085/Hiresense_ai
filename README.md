@@ -73,6 +73,8 @@ $PSQL -p 5433 -d postgres -c "CREATE DATABASE hiresense_test OWNER hiresense;"
 cd backend
 uv sync                                   # create .venv and install dependencies
 cp .env.example .env                      # local settings (HIRESENSE_DATABASE_URL is required)
+# then set HIRESENSE_JWT_SECRET in .env (required), generated with:
+uv run python -c "import secrets; print(secrets.token_urlsafe(48))"
 uv run alembic upgrade head               # create/update the database tables
 uv run uvicorn app.main:app --reload      # start the API on http://127.0.0.1:8000
 uv run pytest                             # run the tests

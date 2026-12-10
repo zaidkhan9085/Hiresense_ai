@@ -51,6 +51,8 @@ The original attempt-first approach (skeletons, hint levels) applies again only 
 
 **Pace (chosen 2026-12-08, option B, "slightly faster"):** finish a whole step per session rather than splitting it. For **every new idea**, add a bold **"In one sentence:"** line, the single thing to remember. Keep 3 questions per step and ask "why" questions in simple words.
 
+**Hinglish one-liners (chosen 2026-12-10):** write each "In one sentence:" line in simple Hinglish (Hindi in Roman script mixed with English technical terms), e.g. *"`commit` matlab save karo, `refresh` matlab database ne jo actually save kiya woh wapas padho."* Keep the rest of the explanation, code comments and all docs in English.
+
 **Cheat sheet (added 2026-12-08):** `docs/CHEATSHEET.md` holds every revision topic as one line + a tiny example + the JS equivalent. When a topic is added to (or removed from) *Topics requiring revision* in `LEARNING_LOG.md`, update the cheat sheet in the same session.
 
 **Recall warm-up (added 2026-12-04):** at the start of each learning session, ask 2 quick questions from `LEARNING_LOG.md` → *Topics requiring revision* before new material. Remove a topic from the list after it has been answered correctly in two separate sessions. (Reason: the Phase 1 quiz showed answers given right after an explanation were good, but recall days later was weak.)

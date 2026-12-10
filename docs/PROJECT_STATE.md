@@ -3,7 +3,7 @@
 > The living source of truth for project status. Read it at the start of every session and update it at the end (see the `session-handoff` skill).
 > **The repository wins over this file.** If they disagree, verify, then fix this file.
 
-**Last updated:** 2026-11-25 · **Current phase:** Phase 3 — PostgreSQL, SQLAlchemy, Alembic, JWT (Steps 1–2 done: database setup, jobs on PostgreSQL)
+**Last updated:** 2026-11-25 · **Current phase:** Phase 3 — PostgreSQL, SQLAlchemy, Alembic, JWT (Steps 1–3 done: database setup, jobs on PostgreSQL, users + JWT login)
 
 ---
 
@@ -91,15 +91,16 @@ Estimates assume about 14 hours per week. Do not start a phase until the previou
 
 ## 4. Current milestone
 
-**Phase 3 — PostgreSQL, SQLAlchemy, Alembic, JWT.** Steps 1–2 are done (2026-12-08): PostgreSQL 18 + async SQLAlchemy + Alembic, and the jobs API now stores data in PostgreSQL (async repository/service/endpoints). Next: Step 3, users + password hashing + JWT login.
+**Phase 3 — PostgreSQL, SQLAlchemy, Alembic, JWT.** Steps 1–3 are done: PostgreSQL 18 + async SQLAlchemy + Alembic (12-08), jobs stored in PostgreSQL (12-08), and users + Argon2 password hashing + JWT register/login/refresh/me (12-10). Next: Step 4, roles (RBAC) on the job endpoints + `created_by`.
 
-Phase 3 plan: Step 1 DB setup ✅ · Step 2 jobs on PostgreSQL ✅ · Step 3 users + password hashing + JWT login · Step 4 roles (RBAC) protecting endpoints + `created_by`.
+Phase 3 plan: Step 1 DB setup ✅ · Step 2 jobs on PostgreSQL ✅ · Step 3 users + password hashing + JWT login ✅ · Step 4 roles (RBAC) protecting endpoints + `created_by`.
 
 ## 5. Pending tasks
 
-1. Merge PR #12 (Phase 3 Step 2: jobs on PostgreSQL).
-2. Step 3: `users` table + migration, password hashing library choice (pwdlib/argon2 vs passlib/bcrypt), register/login/refresh/me, JWT.
-3. Step 4: `require_role` RBAC, protect the job endpoints, add `job_descriptions.created_by` (migration).
+1. Merge PR #13 (Phase 3 Step 3: users + JWT login).
+2. Developer adds `HIRESENSE_JWT_SECRET` to their local `backend/.env` (the dev server won't start without it; see README).
+3. Step 4: `require_role` RBAC, protect the job endpoints, `job_descriptions.created_by` (migration), admin user endpoints (`GET /users`, `PATCH /users/{id}`), a script to create the first admin.
+4. Phase 3 quiz (includes the skipped warm-ups #1 and #13).
 
 ## 6. Blockers
 
@@ -110,18 +111,19 @@ Phase 3 plan: Step 1 DB setup ✅ · Step 2 jobs on PostgreSQL ✅ · Step 3 use
 - **Workspace root:** the Git repository is `Hiresense_ai/`, inside the `zaid_fastapi/` folder. Start Claude Code **inside `Hiresense_ai/`**, so that `CLAUDE.md` and `.claude/skills/` load automatically.
 - **Two PostgreSQL servers:** HireSense uses `postgresql@18` on **port 5433** (keg-only; its binaries are in `/opt/homebrew/opt/postgresql@18/bin/`). The default `psql` on PATH is **version 14 on 5432**, which belongs to another project (`mastodon_*` databases): never modify or stop it. Use `/opt/homebrew/opt/postgresql@18/bin/psql -p 5433 -U hiresense -d hiresense`.
 - **Local DB auth is `trust`** (Homebrew default, localhost only, no password). Production must use a password in `HIRESENSE_DATABASE_URL` (Phase 8).
+- **Open self-registration** creates recruiters (TD-026): fine for dev, must be closed before any real deployment (Phase 8). No refresh-token revocation yet (TD-025).
 - Timing-based async tests (`test_async_loading.py`) could be flaky on slow CI (Phase 8).
 - The MoneyTV reference skill mentioned in the Phase 0 brief was never provided.
 
-## 8. Last verified state (2026-12-08)
+## 8. Last verified state (2026-12-10)
 
 | Check | Result |
 |---|---|
-| Git | `main` at PR #11 merge (ed1177c); working branch `feat/phase-3-jobs-on-postgres` (not committed yet) |
-| Application code | `backend/app/`: FastAPI app, `core/` (config, errors, logging), `db/` (base, session), `modules/health`, `modules/jobs` (async API on PostgreSQL), Phase 1 learning modules; `alembic/` with 1 migration. No `frontend/` |
-| Tests | `uv run pytest -q` → 68 passed (needs PostgreSQL 18 running on 5433) |
+| Git | `main` at PR #12 merge (b0da8b8); working branch `feat/phase-3-users-auth` (not committed yet) |
+| Application code | `backend/app/`: FastAPI app, `core/` (config, errors, logging), `db/` (base, session), `modules/health`, `core/security.py`, `modules/jobs` (async API on PostgreSQL), `modules/users`, `modules/auth`, Phase 1 learning modules; `alembic/` with 2 migrations. No `frontend/` |
+| Tests | `uv run pytest -q` → 94 passed (needs PostgreSQL 18 running on 5433) |
 | Python | uv 0.13.10; CPython 3.12.16 (uv-managed); system Python 3.9.6 untouched |
-| Key packages | fastapi 0.165.1, uvicorn 0.55.0, pydantic 2.14.4, pydantic-settings 2.16.4, sqlalchemy 2.1.10, asyncpg 0.32.0, alembic 1.20.1; dev: pytest 9.2.0, ruff 0.17.6, httpx2 2.18.0 |
+| Key packages | fastapi 0.165.1, uvicorn 0.55.0, pydantic 2.14.4, pydantic-settings 2.16.4, sqlalchemy 2.1.10, asyncpg 0.32.0, alembic 1.20.1, pwdlib 0.4.2 (+ argon2-cffi 25.1.0), pyjwt 2.15.1, email-validator 2.4.0; dev: pytest 9.2.0, ruff 0.17.6, httpx2 2.18.0 |
 | Services (Homebrew) | `postgresql@18` 18.7 on 5433 (HireSense: role `hiresense`, DBs `hiresense`, `hiresense_test`); `postgresql@14` 14.24 on 5432 (other project, do not touch); `redis` 8.10.0 running |
 | Absent | Docker, pgvector (Phase 5: `brew install pgvector`, which supports PG 18) |
 
@@ -129,6 +131,10 @@ Phase 3 plan: Step 1 DB setup ✅ · Step 2 jobs on PostgreSQL ✅ · Step 3 use
 
 | Date | What | Command | Result |
 |---|---|---|---|
+| 2026-12-10 | Test suite | `uv run pytest -q` | 94 passed |
+| 2026-12-10 | Lint/format | `ruff check .` / `ruff format --check .` | clean |
+| 2026-12-10 | Migration round trip (dev DB) | `alembic upgrade head` → `downgrade -1` → `upgrade head` → `alembic check` | OK; no new upgrade operations |
+| 2026-12-10 | Real server | register → login → `GET /auth/me` → `/auth/me` without token | 201 → token → 200 (no hash in body) → 401; test user deleted |
 | 2026-12-08 | Test suite | `uv run pytest -q` | 68 passed |
 | 2026-12-08 | Lint/format | `ruff check .` / `ruff format --check .` | clean |
 | 2026-12-08 | Models vs migrations | `uv run alembic check` | No new upgrade operations detected |
@@ -139,7 +145,7 @@ Older results are in the session history below.
 
 ## 10. Next recommended task
 
-**Phase 3 Step 3:** users and login. `users` model + migration, choose and add a password-hashing library (record a TD), `POST /auth/register`, `POST /auth/login` (access + refresh JWT), `POST /auth/refresh`, `GET /auth/me`, and a `get_current_user` dependency. JWT secret from `HIRESENSE_JWT_SECRET` (env only).
+**Phase 3 Step 4:** RBAC. A `require_role(...)` dependency; protect the job endpoints per API_SPECIFICATION §2 (viewer read-only, recruiter manages own jobs, admin everything); migration adding `job_descriptions.created_by` (FK → users.id); admin endpoints `GET /users`, `PATCH /users/{user_id}`; a `create_admin` script. Then the Phase 3 quiz.
 
 ## 11. Important constraints
 
@@ -314,3 +320,11 @@ Older results are in the session history below.
 - **Known issues:** none new.
 - **2026-12-10:** Q1 ✅, Q2 ⚠️ (commit vs refresh mixed up), Q3 ✅; warm-up skipped. Checks re-run, committed, PR #12 opened.
 - **Next step:** PR #12 merge → Step 3: users + password hashing + JWT login.
+
+### 2026-12-10 — Phase 3 — Step 3: users, password hashing, JWT login
+- **Session start:** PR #12 confirmed merged (b0da8b8); `main` pulled; branch `feat/phase-3-users-auth`; baseline → 68 passed. Developer asked for Hinglish "In one sentence:" lines (recorded in the learning-mentor skill + memory). Developer chose `pwdlib[argon2]` (TD-024) and PyJWT (TD-025).
+- **Done:** `uv add "pwdlib[argon2]" pyjwt email-validator`. Settings: `jwt_secret` (`SecretStr`, required, ≥32 chars), `jwt_algorithm`, `access_token_minutes` (15), `refresh_token_days` (7); `.env.example` + README updated. `app/core/security.py`: hash/verify (Argon2), `DUMMY_PASSWORD_HASH`, `create_token` / `decode_token` with `type` claim, `InvalidTokenError`. `modules/users/` (model `User`, `UserRole`, `UserRead`, `SqlUserRepository`). Migration `32f790d0b551` (users). `modules/auth/` (schemas, `AuthService` with hashing in `asyncio.to_thread`, `get_current_user` via `HTTPBearer`, `CurrentUser`, router: register/login/refresh/me). `alembic/env.py` imports the users model. `conftest.py`: test-only JWT secret, TRUNCATE also `users`. Tests: `test_security.py` (8), `test_auth_api.py` (18).
+- **Commands run / results:** see §9 (94 passed; ruff clean; migration round trip + `alembic check` OK; real-server register/login/me check OK, test user removed).
+- **Known issues:** local `backend/.env` has no `HIRESENSE_JWT_SECRET` yet (developer must add it; Claude did not write a secret into the file). Open registration (TD-026).
+- **Answers:** Q1 ✅, Q2 ⚠️ (why = user enumeration), Q3 ✅. Checks re-run, committed, PR #13 opened.
+- **Next step:** PR #13 merge → Step 4 RBAC.

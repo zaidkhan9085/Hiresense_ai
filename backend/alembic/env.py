@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from app.core.config import get_settings
 from app.db.base import Base
 from app.modules.jobs import models as _jobs_models  # noqa: F401  (registers the table)
+from app.modules.users import models as _users_models  # noqa: F401
 
 # One source of truth for the URL: HIRESENSE_DATABASE_URL (backend/.env), not alembic.ini.
 DATABASE_URL = get_settings().database_url

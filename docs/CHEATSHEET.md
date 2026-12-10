@@ -113,3 +113,17 @@ await session.refresh(job)    # re-read created_at / updated_at that PostgreSQL 
 ```
 
 **26. `async def` or `def`?** Does the function `await` something (DB, HTTP)? → `async def`. Nothing to await (or a blocking library)? → plain `def`.
+
+**27. Password hashing**: never store the password, only a slow salted hash.
+```python
+hashed = hash_password("my-pass")          # "$argon2id$..." (different every call: random salt)
+verify_password("my-pass", hashed)         # True / False; you never "decrypt" a hash
+await asyncio.to_thread(hash_password, p)  # slow CPU work → run off the event loop (#13)
+```
+
+**28. JWT access vs refresh**: access = short-lived pass for every request; refresh = long-lived, only to get a new access token.
+```python
+token = create_token(user.id, "access")    # header.payload.signature, signed with JWT_SECRET
+user_id = decode_token(token, "access")    # checks signature + expiry + type, else 401
+# request header: Authorization: Bearer <access_token>
+```
