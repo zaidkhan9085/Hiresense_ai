@@ -143,3 +143,13 @@ AdminUser = Annotated[User, Depends(require_roles(UserRole.ADMIN))]
 router = APIRouter(dependencies=[Depends(get_current_user)])   # protects EVERY route in it
 ```
 Role = dependency (who may call this endpoint). Ownership = service (is THIS job yours?).
+
+**31. `with` = open, use, always close** (like `try { ... } finally { file.close() }` in JS):
+```python
+with pymupdf.open(path) as document:      # closed automatically, even if an error happens
+    text = "\n".join(page.get_text("text", sort=True) for page in document)
+```
+
+**32. PDF has text, or only a picture of text?** `extract_text` returns "" for scanned PDFs (no text layer) → `NoTextFoundError`. Reading text from images needs OCR (not supported).
+
+**33. Exception hierarchy:** `except ExtractionError` also catches `NoTextFoundError` and `UnsupportedFileTypeError` (subclasses), like `instanceof` with class inheritance in JS.

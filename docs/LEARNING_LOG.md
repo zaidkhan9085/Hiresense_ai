@@ -101,6 +101,8 @@ _None recorded yet. A concept appears here only at Level 3 or above, with eviden
 - `Depends` chain and `dependency_overrides` in tests
 - Why the service layer has no FastAPI imports (reuse without HTTP, plain unit tests)
 - Why migrations: versioned in Git, same schema everywhere, reversible
+- Model changed without a migration → DB lacks the column → runtime SQL error (500); caught by `test_models_match_migrations` (`alembic check`)
+- Request auth flow: header → `HTTPBearer` → `decode_token` (signature, expiry, type) → load user from DB → `is_active` → endpoint
 
 ## 4. Practical exercises
 
@@ -218,3 +220,23 @@ Status values: assigned · attempted · completed · reviewed.
 - **Concepts introduced (Level 1):** 401 vs 403, dependency factory + closure (`require_roles`), router-level dependencies, FastAPI caching a dependency once per request, role check (dependency) vs ownership check (service), `ForeignKey(ondelete="RESTRICT")`, migrations on tables with existing rows (NOT NULL needs a value), pagination with `offset`/`limit` + `COUNT(*)`, `getpass` for secrets in CLI scripts, `python -m scripts.x`.
 - **Answers (2026-12-10):** Q1 (viewer DELETE) ✅ 403; missing *which code*: the `RecruiterOrAdmin` dependency (`require_roles`) stops it before the endpoint/service runs. Q2 (ownership in service) ✅ the job must be loaded from the DB first. Q3 (`created_by` from token) ⚠️ vague ("nobody creates jobs on own"); the point: a client could otherwise create a job in someone else's name (impersonation) and the audit trail/ownership rights would be wrong.
 - **Revisit:** "never trust client-sent identity" (cheat sheet #30 area); naming the code that enforces a rule.
+
+### 2026-12-14 — Phase 3 review quiz
+Phase 3 deliverables verified first: PR #14 merged (a90bb04); `uv run pytest -q` → 118 passed; ruff clean; `alembic current` = head `7eb8f5e2fb3f`; `alembic check` → no new operations.
+
+| # | Topic | Result | Correct answer (for revision) |
+|---|---|---|---|
+| 1 | `d["k"]` vs `d.get("k")` | skipped (5th time) | `KeyError` vs `None` |
+| 2 | `time.sleep` inside `async def` | skipped (5th time) | Freezes the event loop for every user; fix with `await asyncio.sleep`, plain `def` (threadpool), or `asyncio.to_thread` |
+| 3 | Model changed, no migration | 🔴 (forgot) | The DB table lacks the column → queries fail at runtime (500). `test_models_match_migrations` (`alembic check`) catches it |
+| 4 | `add` / `commit` / `refresh` | ✅ | add = stage, commit = INSERT/UPDATE saved, refresh = re-read DB-set values. Improved since Step 2 (commit vs refresh was mixed up) |
+| 5 | What happens before the endpoint with a Bearer token | 🟡 vague | `get_current_user`: `HTTPBearer` reads header → `decode_token` checks signature, expiry, `type=access` → load user by `sub` → `is_active` → endpoint (401/403 otherwise). All logged-in users see all jobs (no per-user filtering on reads) |
+| 6 | Deactivated user with a still-valid token | ✅ | Blocked: every request reloads the user and checks `is_active` → 403 `USER_INACTIVE` |
+
+**Phase 3 summary:** 2 ✅, 1 🟡, 1 🔴, 2 skipped. Concepts revisited during a step stick (Q4 improved after the Step 2 correction); flows spanning several files (Q5) and tooling safety nets (Q3) are weak. W1/W2 skipped 5 times → asked again at the start of Phase 4 Step 1.
+
+### 2026-12-14 — Phase 4 — Step 1: synthetic dataset + extraction
+- **Warm-up (6th time, answered 2026-12-15):** W1 ✅ `KeyError: 'email'` vs `None`: first time answered, correct. W2 not answered separately; its idea appeared in Q2 (heavy work blocks the loop) → 🟡. Missing: every other user's request waits the full 2 s because one thread runs the loop.
+- **Concepts introduced (Level 1):** `with` context managers for files/documents, dispatch by file extension (`Path.suffix.lower()`), PDF text layer vs scanned images (no OCR), `get_text(sort=True)` reading order, DOCX = zip of XML (why a broken file raises `BadZipFile`), paragraphs vs tables (`iter_inner_content`), Unicode NFKC normalisation (ligatures), `re.sub` for blank lines, limits as protection (max pages), HTTP 415, error class hierarchy (`NoTextFoundError` ⊂ `ExtractionError` ⊂ `AppError`), `tmp_path` fixture, `pytest.mark.parametrize(ids=...)`, filtering upstream warnings narrowly, dependency weight + licence review (AGPL).
+- **Answers (2026-12-15):** Q1 scanned PDF ✅ (`NoTextFoundError`, no text layer). Q2 plain `def` ✅ (heavy sync work would block the event loop; Celery workers later). Q3 20-page limit 🟡 ("irregular space accumulation"): the point is protecting the worker's CPU, memory and time from huge or malicious files (a resume is 1–3 pages), i.e. a cheap denial-of-service guard.
+- **Revisit:** limits as a security control (pages, file size, file count).
