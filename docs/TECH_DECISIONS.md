@@ -34,6 +34,7 @@
 | TD-024 | Password hashing: `pwdlib` + Argon2 | Accepted | 3 |
 | TD-025 | JWT design: PyJWT, HS256, access 15 min + refresh 7 days | Accepted | 3 |
 | TD-026 | Open self-registration as `recruiter` (dev); role never set by the client | Accepted (revisit Phase 8) | 3 |
+| TD-027 | Rule-based resume parsing (regex + heading synonyms), no LLM, in Phase 4 | Accepted | 4 |
 
 ---
 
@@ -209,3 +210,10 @@ _TD-015 was decided on 2026-11-25. It is kept below in its original position, wi
 - **Alternatives:** admin-only registration / invitations (safer for real PII; more work); default `viewer`.
 - **Trade-offs:** In production, open sign-up would let strangers become recruiters and see candidate data. Must be closed (admin-only or invite) before any real deployment.
 - **Status:** Accepted for development.
+
+### TD-027 — Rule-based resume parsing (Phase 4) — Accepted 2026-12-15
+- **Decision:** `app/modules/resumes/parsing.py` turns extracted text into a `ParsedProfile` with plain rules: a heading-synonym table for sections, regexes for email/phone/location and job lines (`Title - Company (Period)`), month/year date parsing, and an experience estimate that merges overlapping job ranges. Problems become `warnings`, not crashes. Header lines other than name/contact are never stored (no protected attributes).
+- **Reason:** Deterministic, free, fast, testable offline, and every field is explainable (TD-021). Teaches regex/text processing before GenAI.
+- **Alternatives:** LLM extraction with Gemini (handles messy layouts; costs money per resume, needs synthetic-only data, can hallucinate, harder to test); spaCy NER (extra model, weaker on resume structure); commercial parsers (cost, data leaves the system).
+- **Trade-offs:** Real resumes with unusual layouts will parse less well (unknown headings, other job-line formats). Mitigation: warnings + human review in the UI; an optional LLM-assisted fallback can be evaluated in Phase 5/6 behind the `LLMProvider` interface, recorded as a new TD.
+- **Status:** Accepted.

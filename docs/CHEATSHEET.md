@@ -153,3 +153,15 @@ with pymupdf.open(path) as document:      # closed automatically, even if an err
 **32. PDF has text, or only a picture of text?** `extract_text` returns "" for scanned PDFs (no text layer) → `NoTextFoundError`. Reading text from images needs OCR (not supported).
 
 **33. Exception hierarchy:** `except ExtractionError` also catches `NoTextFoundError` and `UnsupportedFileTypeError` (subclasses), like `instanceof` with class inheritance in JS.
+
+**34. Regex in 4 lines** (same idea as JS `/.../`):
+```python
+EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")   # compile once, reuse
+m = EMAIL_RE.search(text)          # first match anywhere (None if not found); .match = only at start
+m.group(0)                         # the matched text;  (?P<title>...) + m["title"] = named group
+re.sub(r"\n{3,}", "\n\n", text)    # replace (like text.replace(/\n{3,}/g, "\n\n"))
+```
+
+**35. Make time testable:** pass `today` in (`parse_profile(text, today=date(2026, 12, 15))`) instead of calling `date.today()` deep inside: tests stay correct next year.
+
+**36. Overlapping jobs:** sort the date ranges, merge the ones that overlap, then add up, so a year in two jobs counts once.
