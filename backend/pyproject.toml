@@ -12,6 +12,8 @@ dependencies = [
     "pwdlib[argon2]>=0.4.2",
     "pydantic-settings>=2.16.4",
     "pyjwt>=2.15.1",
+    "pymupdf>=1.28.2,<2",
+    "python-docx>=1.2.0",
     "sqlalchemy[asyncio]>=2.1.10",
     "uvicorn[standard]>=0.55.0",
 ]
@@ -38,3 +40,7 @@ known-third-party = ["alembic"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]  # lets tests do `import app` from backend/
+filterwarnings = [
+    # PyMuPDF's SWIG bindings warn at import on Python 3.12 (upstream issue, harmless).
+    "ignore:builtin type .* has no __module__ attribute:DeprecationWarning",
+]

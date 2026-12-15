@@ -94,6 +94,7 @@
 - **Alternatives:** pypdf (BSD licence, simpler, weaker layout handling); pdfplumber (MIT, good for tables, slower); unstructured (heavy).
 - **Trade-offs:** **PyMuPDF is AGPL-3.0** (or a commercial licence). This is fine for a personal or open-source learning project. Review it before any closed-source or commercial use; switching to pypdf or pdfplumber would be the fallback.
 - **Status:** Accepted, with the licence caveat.
+- **Update 2026-12-14 (Phase 4 Step 1):** pinned `pymupdf>=1.28.2,<2`. PyMuPDF 2.x installs ~220 MB of extra packages (`onnxruntime`, `numpy`, `networkx`, `pymupdf-layout`, `pymupdf4llm`) for AI layout analysis that HireSense does not use; 1.28 has no dependencies and the same text extraction. Developer's choice (options: 1.28 pinned / 2.2 latest / switch to pypdf). Revisit if layout-aware extraction is ever needed.
 
 ### TD-011 — Celery + Redis
 - **Reason:** Bulk resume parsing and embedding are CPU-heavy and must not block the API. Celery is the most widely asked-about Python task queue.
